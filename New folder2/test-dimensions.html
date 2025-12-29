@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست Modal اندازه‌ها</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-ruler"></i> تست Modal اندازه‌ها</h1>
+        </div>
+        
+        <div class="form-section">
+            <h3>تست دکمه اندازه‌ها</h3>
+            <div class="form-group">
+                <label>اندازه:</label>
+                <div class="size-input-group">
+                    <input type="text" name="size" placeholder="مثال: M, 48, 52" readonly>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="app.openDimensionsModal(this)">
+                        <i class="fas fa-ruler"></i> تنظیم اندازه‌ها
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h3>نتیجه:</h3>
+            <div id="result" style="padding: 15px; background: #f8f9fa; border-radius: 5px; margin-top: 10px;">
+                <p>برای تست، دکمه "تنظیم اندازه‌ها" را کلیک کنید.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dimensions Modal -->
+    <div id="dimensions-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-ruler"></i> تنظیم اندازه‌های پارچه</h3>
+                <button class="close-btn" onclick="app.closeDimensionsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="dimensions-form">
+                    <div class="form-section">
+                        <h4>ابعاد پارچه</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fabric-length">طول پارچه (سانتی‌متر):</label>
+                                <input type="number" id="fabric-length" name="fabricLength" step="0.1" min="0" placeholder="0.0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fabric-width">عرض پارچه (سانتی‌متر):</label>
+                                <input type="number" id="fabric-width" name="fabricWidth" step="0.1" min="0" placeholder="0.0" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h4>اطلاعات اضافی</h4>
+                        <div class="form-group">
+                            <label for="fabric-notes">یادداشت‌ها:</label>
+                            <textarea id="fabric-notes" name="fabricNotes" rows="3" placeholder="توضیحات اضافی در مورد پارچه..."></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="app.closeDimensionsModal()">لغو</button>
+                <button type="button" class="btn btn-primary" onclick="app.saveDimensions()">ذخیره اندازه‌ها</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple test app class
+        class TestApp {
+            constructor() {
+                this.currentSizeInput = null;
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                // Dimensions modal close on background click
+                document.getElementById('dimensions-modal').addEventListener('click', (e) => {
+                    if (e.target.id === 'dimensions-modal') {
+                        this.closeDimensionsModal();
+                    }
+                });
+            }
+
+            openDimensionsModal(button) {
+                const modal = document.getElementById('dimensions-modal');
+                const sizeInput = button.closest('.form-group').querySelector('input[name="size"]');
+                
+                // Store reference to the size input for later use
+                this.currentSizeInput = sizeInput;
+                
+                // Clear form
+                document.getElementById('dimensions-form').reset();
+                
+                // Show modal
+                modal.classList.add('show');
+                
+                // Focus on first input
+                document.getElementById('fabric-length').focus();
+            }
+
+            closeDimensionsModal() {
+                const modal = document.getElementById('dimensions-modal');
+                modal.classList.remove('show');
+                this.currentSizeInput = null;
+            }
+
+            saveDimensions() {
+                const form = document.getElementById('dimensions-form');
+                const formData = new FormData(form);
+                
+                const dimensions = {
+                    length: parseFloat(formData.get('fabricLength')) || 0,
+                    width: parseFloat(formData.get('fabricWidth')) || 0,
+                    notes: formData.get('fabricNotes') || ''
+                };
+                
+                // Validate dimensions
+                if (dimensions.length <= 0 || dimensions.width <= 0) {
+                    alert('لطفاً مقادیر صحیح برای طول و عرض وارد کنید');
+                    return;
+                }
+                
+                // Update the size input with formatted dimensions
+                if (this.currentSizeInput) {
+                    const sizeText = `${dimensions.length} × ${dimensions.width} سانتی‌متر`;
+                    this.currentSizeInput.value = sizeText;
+                    
+                    // Store dimensions data in a data attribute for later use
+                    this.currentSizeInput.dataset.dimensions = JSON.stringify(dimensions);
+                }
+                
+                // Update result display
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = `
+                    <h4>اندازه‌های ثبت شده:</h4>
+                    <p><strong>طول:</strong> ${dimensions.length} سانتی‌متر</p>
+                    <p><strong>عرض:</strong> ${dimensions.width} سانتی‌متر</p>
+                    <p><strong>یادداشت‌ها:</strong> ${dimensions.notes || 'بدون یادداشت'}</p>
+                    <p><strong>متن نمایشی:</strong> ${this.currentSizeInput.value}</p>
+                `;
+                
+                // Close modal
+                this.closeDimensionsModal();
+                
+                // Show success message
+                alert('اندازه‌ها با موفقیت ذخیره شدند');
+            }
+        }
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.app = new TestApp();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+@echo off
+set "VENV_PYTHON=D:\Gpt engeeneir\TarhTojihi\.venv\Scripts\python.exe"
+echo Resetting migration history...
+"%VENV_PYTHON%" manage.py migrate communication zero
+echo Generating fresh migrations...
+"%VENV_PYTHON%" manage.py makemigrations communication
+echo Applying migrations...
+"%VENV_PYTHON%" manage.py migrate communication
+echo Done.

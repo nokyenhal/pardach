@@ -1,0 +1,43 @@
+{
+  "name": "order-management-system",
+  "version": "1.0.0",
+  "description": "نرم‌افزار آفلاین مدیریت سفارشات با استفاده از IndexedDB",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "python -m http.server 8000",
+    "dev": "python -m http.server 8000"
+  },
+  "keywords": [
+    "offline",
+    "order-management",
+    "indexeddb",
+    "pwa",
+    "persian",
+    "farsi"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/order-management-system.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/order-management-system/issues"
+  },
+  "homepage": "https://github.com/yourusername/order-management-system#readme",
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fortawesome/fontawesome-free": "^7.0.1",
+    "@mui/icons-material": "^7.3.2",
+    "@mui/lab": "^7.0.0-beta.17",
+    "@mui/material": "^7.3.2",
+    "@mui/x-data-grid": "^8.12.1",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

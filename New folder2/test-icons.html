@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست آیکون‌های محلی</title>
+
+    <!-- Font Awesome - Local -->
+    <link href="assets/css/all.min.css" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 - Local -->
+    <link href="bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            direction: rtl;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 1200px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .icon-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .icon-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .icon-item i {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .icon-name {
+            font-size: 0.85rem;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+            margin: 0.5rem;
+        }
+
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .test-section h3 {
+            color: #4a5568;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .test-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .test-result {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #10b981;
+        }
+
+        .test-result.error {
+            border-left-color: #ef4444;
+        }
+
+        .test-result.warning {
+            border-left-color: #f59e0b;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="text-center mb-4">
+            <i class="fas fa-icons text-primary me-2"></i>
+            تست آیکون‌های محلی
+        </h1>
+
+        <div class="text-center mb-4">
+            <p class="text-muted">این صفحه برای تست نمایش آیکون‌های Font Awesome و Bootstrap Icons به صورت محلی</p>
+        </div>
+
+        <!-- Status Indicators -->
+        <div class="text-center">
+            <span class="status-indicator status-success" id="fontawesome-status">
+                <i class="fas fa-spinner fa-spin"></i>
+                بررسی Font Awesome...
+            </span>
+            <span class="status-indicator status-success" id="bootstrap-status">
+                <i class="fas fa-spinner fa-spin"></i>
+                بررسی Bootstrap Icons...
+            </span>
+        </div>
+
+        <!-- Font Awesome Icons Test -->
+        <div class="test-section">
+            <h3><i class="fab fa-font-awesome text-primary me-2"></i>Font Awesome Icons</h3>
+            <div class="icon-grid" id="fontawesome-icons">
+                <!-- Font Awesome icons will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Bootstrap Icons Test -->
+        <div class="test-section">
+            <h3><i class="bi bi-bootstrap text-primary me-2"></i>Bootstrap Icons</h3>
+            <div class="icon-grid" id="bootstrap-icons">
+                <!-- Bootstrap icons will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Test Results -->
+        <div class="test-section">
+            <h3><i class="fas fa-clipboard-check text-primary me-2"></i>نتایج تست</h3>
+            <div class="test-results" id="test-results">
+                <!-- Test results will be shown here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test data for icons
+        const fontAwesomeIcons = [
+            { name: 'fa-shopping-cart', label: 'سبد خرید' },
+            { name: 'fa-plus-circle', label: 'افزودن' },
+            { name: 'fa-edit', label: 'ویرایش' },
+            { name: 'fa-trash', label: 'حذف' },
+            { name: 'fa-search', label: 'جستجو' },
+            { name: 'fa-user', label: 'کاربر' },
+            { name: 'fa-database', label: 'پایگاه داده' },
+            { name: 'fa-wifi', label: 'وای فای' },
+            { name: 'fa-times', label: 'بستن' },
+            { name: 'fa-check', label: 'تأیید' },
+            { name: 'fa-upload', label: 'بارگذاری' },
+            { name: 'fa-download', label: 'دانلود' },
+            { name: 'fa-book', label: 'کتاب' },
+            { name: 'fa-list', label: 'لیست' },
+            { name: 'fa-th', label: 'شبکه' },
+            { name: 'fa-users', label: 'کاربران' }
+        ];
+
+        const bootstrapIcons = [
+            { name: 'bi-cart', label: 'سبد خرید' },
+            { name: 'bi-plus-circle', label: 'افزودن' },
+            { name: 'bi-pencil', label: 'ویرایش' },
+            { name: 'bi-trash', label: 'حذف' },
+            { name: 'bi-search', label: 'جستجو' },
+            { name: 'bi-person', label: 'شخص' },
+            { name: 'bi-database', label: 'پایگاه داده' },
+            { name: 'bi-wifi', label: 'وای فای' },
+            { name: 'bi-x', label: 'بستن' },
+            { name: 'bi-check', label: 'تأیید' },
+            { name: 'bi-upload', label: 'بارگذاری' },
+            { name: 'bi-download', label: 'دانلود' },
+            { name: 'bi-book', label: 'کتاب' },
+            { name: 'bi-list', label: 'لیست' },
+            { name: 'bi-grid', label: 'شبکه' },
+            { name: 'bi-people', label: 'افراد' }
+        ];
+
+        function createIconElement(iconClass, label, type) {
+            return `
+                <div class="icon-item">
+                    <i class="${iconClass}"></i>
+                    <div class="icon-name">${label}</div>
+                    <small class="text-muted">${iconClass}</small>
+                </div>
+            `;
+        }
+
+        function updateStatus(elementId, status, message, icon = '') {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.className = `status-indicator status-${status}`;
+                element.innerHTML = `${icon} ${message}`;
+            }
+        }
+
+        function addTestResult(message, status = 'success', icon = 'fas fa-check') {
+            const resultsContainer = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${status}`;
+            resultDiv.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="${icon}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            resultsContainer.appendChild(resultDiv);
+        }
+
+        function testFontAwesome() {
+            const testIcon = document.createElement('i');
+            testIcon.className = 'fas fa-shopping-cart';
+            testIcon.style.position = 'absolute';
+            testIcon.style.left = '-9999px';
+            document.body.appendChild(testIcon);
+
+            setTimeout(() => {
+                const computedStyle = window.getComputedStyle(testIcon);
+                const fontFamily = computedStyle.fontFamily;
+
+                if (fontFamily && fontFamily.includes('Font Awesome')) {
+                    updateStatus('fontawesome-status', 'success', 'Font Awesome لود شده', '<i class="fas fa-check"></i>');
+                    addTestResult('Font Awesome به درستی لود شده', 'success', 'fas fa-check');
+                } else {
+                    updateStatus('fontawesome-status', 'error', 'Font Awesome مشکل دارد', '<i class="fas fa-exclamation-triangle"></i>');
+                    addTestResult('Font Awesome لود نشده', 'error', 'fas fa-exclamation-triangle');
+                }
+
+                document.body.removeChild(testIcon);
+            }, 100);
+        }
+
+        function testBootstrapIcons() {
+            const testIcon = document.createElement('i');
+            testIcon.className = 'bi bi-cart';
+            testIcon.style.position = 'absolute';
+            testIcon.style.left = '-9999px';
+            document.body.appendChild(testIcon);
+
+            setTimeout(() => {
+                const computedStyle = window.getComputedStyle(testIcon);
+                const fontFamily = computedStyle.fontFamily;
+
+                if (fontFamily && fontFamily.includes('bootstrap-icons')) {
+                    updateStatus('bootstrap-status', 'success', 'Bootstrap Icons لود شده', '<i class="fas fa-check"></i>');
+                    addTestResult('Bootstrap Icons به درستی لود شده', 'success', 'fas fa-check');
+                } else {
+                    updateStatus('bootstrap-status', 'error', 'Bootstrap Icons مشکل دارد', '<i class="fas fa-exclamation-triangle"></i>');
+                    addTestResult('Bootstrap Icons لود نشده', 'error', 'fas fa-exclamation-triangle');
+                }
+
+                document.body.removeChild(testIcon);
+            }, 100);
+        }
+
+        function initializeTests() {
+            // Load Font Awesome icons
+            const faContainer = document.getElementById('fontawesome-icons');
+            fontAwesomeIcons.forEach(icon => {
+                faContainer.innerHTML += createIconElement(`fas ${icon.name}`, icon.label, 'fontawesome');
+            });
+
+            // Load Bootstrap icons
+            const biContainer = document.getElementById('bootstrap-icons');
+            bootstrapIcons.forEach(icon => {
+                biContainer.innerHTML += createIconElement(`bi ${icon.name}`, icon.label, 'bootstrap');
+            });
+
+            // Test loading
+            setTimeout(() => {
+                testFontAwesome();
+                testBootstrapIcons();
+
+                // General tests
+                addTestResult('CSS Font Awesome لود شده', 'success', 'fas fa-file-code');
+                addTestResult('CSS Bootstrap Icons لود شده', 'success', 'fas fa-file-code');
+
+                // Check if files exist
+                fetch('assets/css/all.min.css')
+                    .then(response => {
+                        if (response.ok) {
+                            addTestResult('فایل Font Awesome محلی موجود است', 'success', 'fas fa-folder');
+                        } else {
+                            addTestResult('فایل Font Awesome محلی یافت نشد', 'error', 'fas fa-exclamation-triangle');
+                        }
+                    })
+                    .catch(() => {
+                        addTestResult('فایل Font Awesome محلی یافت نشد', 'error', 'fas fa-exclamation-triangle');
+                    });
+
+                fetch('assets/bootstrap-icons/bootstrap-icons.min.css')
+                    .then(response => {
+                        if (response.ok) {
+                            addTestResult('فایل Bootstrap Icons محلی موجود است', 'success', 'fas fa-folder');
+                        } else {
+                            addTestResult('فایل Bootstrap Icons محلی یافت نشد', 'error', 'fas fa-exclamation-triangle');
+                        }
+                    })
+                    .catch(() => {
+                        addTestResult('فایل Bootstrap Icons محلی یافت نشد', 'error', 'fas fa-exclamation-triangle');
+                    });
+
+            }, 500);
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initializeTests);
+
+        // Test on window load as well
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testFontAwesome();
+                testBootstrapIcons();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست خطاهای برطرف شده</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .size-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .size-input-group input {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>تست خطاهای برطرف شده</h1>
+        
+        <div class="test-section">
+            <h3>تست دیتابیس</h3>
+            <button class="test-button" onclick="testDatabase()">تست دیتابیس</button>
+            <button class="test-button" onclick="testSizeMethods()">تست متدهای اندازه</button>
+            <div id="dbResult" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>تست Modal اندازه‌ها</h3>
+            <div class="form-group">
+                <label>اندازه:</label>
+                <div class="size-input-group">
+                    <input type="text" name="size" placeholder="مثال: M, 48, 52" readonly>
+                    <button class="test-button" onclick="openTestModal()">تنظیم اندازه‌ها</button>
+                </div>
+            </div>
+            <div id="modalResult" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>تست تب اندازه‌ها</h3>
+            <button class="test-button" onclick="testSizesTab()">تست تب اندازه‌ها</button>
+            <div id="sizesResult" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>نتایج کلی</h3>
+            <div id="overallResult" class="test-result info">
+                <p>برای شروع تست، دکمه‌های بالا را کلیک کنید.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Modal -->
+    <div id="test-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 10px; max-width: 500px; width: 90%;">
+            <h3>تست Modal</h3>
+            <div style="margin: 15px 0;">
+                <label>طول لباس:</label>
+                <input type="number" id="test-length" placeholder="0.0" style="width: 100%; padding: 8px; margin: 5px 0;">
+            </div>
+            <div style="margin: 15px 0;">
+                <label>عرض لباس:</label>
+                <input type="number" id="test-width" placeholder="0.0" style="width: 100%; padding: 8px; margin: 5px 0;">
+            </div>
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="test-button" onclick="closeTestModal()">لغو</button>
+                <button class="test-button" onclick="saveTestDimensions()">ذخیره</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="database.js"></script>
+    <script>
+        let testResults = {
+            database: false,
+            sizeMethods: false,
+            modal: false,
+            sizesTab: false
+        };
+
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `test-result ${type}`;
+            element.innerHTML = message;
+        }
+
+        async function testDatabase() {
+            try {
+                showResult('dbResult', 'در حال تست دیتابیس...', 'info');
+                
+                await dbManager.init();
+                
+                // Test basic operations
+                const testData = { name: 'تست', value: 'test' };
+                const result = await dbManager.addData('sizes', testData);
+                
+                if (result) {
+                    testResults.database = true;
+                    showResult('dbResult', '✅ دیتابیس با موفقیت تست شد!', 'success');
+                } else {
+                    throw new Error('داده‌ها ذخیره نشدند');
+                }
+                
+            } catch (error) {
+                showResult('dbResult', `❌ خطا در تست دیتابیس: ${error.message}`, 'error');
+                console.error('Database test error:', error);
+            }
+            
+            updateOverallResult();
+        }
+
+        async function testSizeMethods() {
+            try {
+                showResult('dbResult', 'در حال تست متدهای اندازه...', 'info');
+                
+                // Test saveSize
+                const sizeData = {
+                    name: 'اندازه تست',
+                    dressLength: 100,
+                    dressWidth: 50,
+                    pendulumLength: 20,
+                    pendulumWidth: 10,
+                    notes: 'اندازه تست'
+                };
+                
+                const sizeId = await dbManager.saveSize(sizeData);
+                
+                // Test getSize
+                const retrievedSize = await dbManager.getSize(sizeId);
+                
+                // Test getAllSizes
+                const allSizes = await dbManager.getAllSizes();
+                
+                if (retrievedSize && retrievedSize.name === sizeData.name && allSizes.length > 0) {
+                    testResults.sizeMethods = true;
+                    showResult('dbResult', '✅ متدهای اندازه با موفقیت تست شدند!', 'success');
+                } else {
+                    throw new Error('متدهای اندازه کار نمی‌کنند');
+                }
+                
+            } catch (error) {
+                showResult('dbResult', `❌ خطا در تست متدهای اندازه: ${error.message}`, 'error');
+                console.error('Size methods test error:', error);
+            }
+            
+            updateOverallResult();
+        }
+
+        function openTestModal() {
+            document.getElementById('test-modal').style.display = 'block';
+        }
+
+        function closeTestModal() {
+            document.getElementById('test-modal').style.display = 'none';
+        }
+
+        function saveTestDimensions() {
+            const length = document.getElementById('test-length').value;
+            const width = document.getElementById('test-width').value;
+            
+            if (!length || !width) {
+                alert('لطفاً مقادیر را وارد کنید');
+                return;
+            }
+            
+            const sizeInput = document.querySelector('input[name="size"]');
+            sizeInput.value = `${length} × ${width} سانتی‌متر`;
+            
+            showResult('modalResult', `
+                <h4>اندازه‌های ثبت شده:</h4>
+                <p><strong>طول:</strong> ${length} سانتی‌متر</p>
+                <p><strong>عرض:</strong> ${width} سانتی‌متر</p>
+                <p><strong>متن نمایشی:</strong> ${sizeInput.value}</p>
+            `, 'success');
+            
+            testResults.modal = true;
+            closeTestModal();
+            updateOverallResult();
+        }
+
+        function testSizesTab() {
+            try {
+                showResult('sizesResult', 'در حال تست تب اندازه‌ها...', 'info');
+                
+                // Check if sizes tab elements exist
+                const sizesTab = document.querySelector('[data-tab="sizes"]');
+                const sizesPanel = document.getElementById('sizes');
+                
+                if (sizesTab && sizesPanel) {
+                    testResults.sizesTab = true;
+                    showResult('sizesResult', '✅ تب اندازه‌ها با موفقیت تست شد!', 'success');
+                } else {
+                    throw new Error('عناصر تب اندازه‌ها یافت نشدند');
+                }
+                
+            } catch (error) {
+                showResult('sizesResult', `❌ خطا در تست تب اندازه‌ها: ${error.message}`, 'error');
+                console.error('Sizes tab test error:', error);
+            }
+            
+            updateOverallResult();
+        }
+
+        function updateOverallResult() {
+            const totalTests = Object.keys(testResults).length;
+            const passedTests = Object.values(testResults).filter(result => result).length;
+            
+            let message = '';
+            let type = 'info';
+            
+            if (passedTests === totalTests) {
+                message = `🎉 همه تست‌ها با موفقیت انجام شدند! (${passedTests}/${totalTests})`;
+                type = 'success';
+            } else if (passedTests > 0) {
+                message = `⚠️ برخی تست‌ها موفق بودند (${passedTests}/${totalTests})`;
+                type = 'info';
+            } else {
+                message = `❌ هیچ تستی موفق نبود (${passedTests}/${totalTests})`;
+                type = 'error';
+            }
+            
+            showResult('overallResult', message, type);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('صفحه تست خطاهای برطرف شده بارگذاری شد');
+        });
+    </script>
+</body>
+</html>

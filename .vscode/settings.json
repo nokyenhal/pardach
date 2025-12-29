@@ -1,0 +1,12 @@
+{
+    "terminal.integrated.profiles.windows": {
+        "Project Venv": {
+            "path": "C:\\Windows\\System32\\cmd.exe",
+            "args": [
+                "/k",
+                "${workspaceFolder}\\.vscode\\init_term.bat"
+            ]
+        }
+    },
+    "terminal.integrated.defaultProfile.windows": "Project Venv"
+}

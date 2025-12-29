@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست سینتکس</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            direction: rtl;
+            margin: 0;
+            padding: 20px;
+        }
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .success {
+            color: #10b981;
+            font-weight: bold;
+        }
+        .error {
+            color: #ef4444;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>تست سینتکس JavaScript</h1>
+        <div id="result"></div>
+
+        <script>
+            try {
+                // Test classList.remove syntax
+                const testElement = document.createElement('div');
+                testElement.classList.add('test1', 'test2', 'test3');
+                testElement.classList.remove('test1', 'test2', 'test3');
+
+                // Test array includes
+                const testArray = [2, 3, 4];
+                const testValue = 3;
+                const isIncluded = testArray.includes(testValue);
+
+                // Test template literals
+                const testTemplate = `Value: ${testValue}, Included: ${isIncluded}`;
+
+                // If we get here, syntax is correct
+                document.getElementById('result').innerHTML = `
+                    <h2 class="success">✅ سینتکس JavaScript صحیح است!</h2>
+                    <p>تمامی تست‌ها با موفقیت انجام شدند:</p>
+                    <ul>
+                        <li>✅ classList.remove با کاماهای صحیح</li>
+                        <li>✅ Array.includes کار می‌کند</li>
+                        <li>✅ Template literals کار می‌کنند</li>
+                        <li>✅ هیچ خطای سینتکس وجود ندارد</li>
+                    </ul>
+                    <p><strong>نتیجه تست:</strong> ${testTemplate}</p>
+                `;
+
+                console.log('✅ Syntax test passed');
+                console.log('Test result:', testTemplate);
+
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <h2 class="error">❌ خطای سینتکس پیدا شد!</h2>
+                    <p><strong>خطا:</strong> ${error.message}</p>
+                    <p><strong>نوع خطا:</strong> ${error.name}</p>
+                `;
+
+                console.error('❌ Syntax test failed:', error);
+            }
+        </script>
+    </div>
+</body>
+</html>

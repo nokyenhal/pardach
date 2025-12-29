@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست دیباگ ویرایش اندازه</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin: 10px 0;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .size-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .size-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .size-card-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .size-card-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #007bff;
+            color: #007bff;
+        }
+        .debug-info {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>تست دیباگ ویرایش اندازه</h1>
+        
+        <div class="debug-info" id="debug-info">
+            <strong>اطلاعات دیباگ:</strong><br>
+            <span id="debug-text">آماده برای تست...</span>
+        </div>
+        
+        <form id="sizes-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dress-length">طول لباس (سانتی‌متر):</label>
+                    <input type="number" id="dress-length" name="dressLength" step="0.1" min="0" placeholder="0.0">
+                </div>
+                <div class="form-group">
+                    <label for="dress-width">عرض لباس (سانتی‌متر):</label>
+                    <input type="number" id="dress-width" name="dressWidth" step="0.1" min="0" placeholder="0.0">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="pendulum-length">طول پندول (سانتی‌متر):</label>
+                    <input type="number" id="pendulum-length" name="pendulumLength" step="0.1" min="0" placeholder="0.0">
+                </div>
+                <div class="form-group">
+                    <label for="pendulum-width">عرض پندول (سانتی‌متر):</label>
+                    <input type="number" id="pendulum-width" name="pendulumWidth" step="0.1" min="0" placeholder="0.0">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="size-name">نام اندازه:</label>
+                <input type="text" id="size-name" name="sizeName" placeholder="مثال: اندازه استاندارد">
+            </div>
+            
+            <div class="form-group">
+                <label for="size-notes">یادداشت‌ها:</label>
+                <textarea id="size-notes" name="sizeNotes" rows="3" placeholder="توضیحات اضافی..."></textarea>
+            </div>
+            
+            <div style="text-align: right; margin-top: 20px;">
+                <button type="button" class="test-button" onclick="clearForm()">پاک کردن همه</button>
+                <button type="button" class="test-button" onclick="testEdit()">تست ویرایش</button>
+            </div>
+        </form>
+        
+        <div id="saved-sizes-container">
+            <!-- Saved sizes will be displayed here -->
+        </div>
+    </div>
+
+    <script src="database.js"></script>
+    <script>
+        let testApp = {
+            async init() {
+                try {
+                    await dbManager.init();
+                    await this.loadSavedSizes();
+                    this.updateDebug('App initialized successfully');
+                } catch (error) {
+                    console.error('Error initializing test app:', error);
+                    this.updateDebug('Error initializing: ' + error.message);
+                }
+            },
+            
+            updateDebug(message) {
+                const debugText = document.getElementById('debug-text');
+                const timestamp = new Date().toLocaleTimeString();
+                debugText.innerHTML += `<br>[${timestamp}] ${message}`;
+            },
+            
+            async loadSavedSizes() {
+                try {
+                    const sizes = await dbManager.getAllSizes();
+                    this.renderSavedSizes(sizes);
+                    this.updateDebug(`Loaded ${sizes.length} sizes`);
+                } catch (error) {
+                    console.error('Error loading saved sizes:', error);
+                    this.updateDebug('Error loading sizes: ' + error.message);
+                }
+            },
+            
+            renderSavedSizes(sizes) {
+                const container = document.getElementById('saved-sizes-container');
+                
+                if (sizes.length === 0) {
+                    container.innerHTML = '<p>هیچ اندازه‌ای ذخیره نشده است</p>';
+                    return;
+                }
+                
+                container.innerHTML = sizes.map(size => `
+                    <div class="size-card" data-size-id="${size.id}">
+                        <div class="size-card-header">
+                            <h4 class="size-card-title">${size.name}</h4>
+                            <div class="size-card-actions">
+                                <button class="test-button btn-sm btn-outline" onclick="testApp.editSize('${size.id}')">
+                                    ویرایش
+                                </button>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.9rem;">
+                            <div>طول لباس: ${size.dressLength} سانتی‌متر</div>
+                            <div>عرض لباس: ${size.dressWidth} سانتی‌متر</div>
+                            <div>طول پندول: ${size.pendulumLength} سانتی‌متر</div>
+                            <div>عرض پندول: ${size.pendulumWidth} سانتی‌متر</div>
+                        </div>
+                        ${size.notes ? `<div style="margin-top: 10px; font-size: 0.9rem; color: #666;">${size.notes}</div>` : ''}
+                    </div>
+                `).join('');
+            },
+            
+            async editSize(sizeId) {
+                try {
+                    this.updateDebug(`Starting edit for size ID: ${sizeId}`);
+                    const size = await dbManager.getSize(parseInt(sizeId));
+                    this.updateDebug(`Loaded size: ${JSON.stringify(size)}`);
+                    
+                    if (size) {
+                        const form = document.getElementById('sizes-form');
+                        if (form) {
+                            const fieldMapping = {
+                                'dress-length': size.dressLength,
+                                'dress-width': size.dressWidth,
+                                'pendulum-length': size.pendulumLength,
+                                'pendulum-width': size.pendulumWidth,
+                                'size-name': size.name,
+                                'size-notes': size.notes
+                            };
+                            
+                            this.updateDebug('Starting to fill form fields...');
+                            
+                            Object.keys(fieldMapping).forEach(fieldId => {
+                                const input = document.getElementById(fieldId);
+                                this.updateDebug(`Looking for field: ${fieldId}, found: ${input ? 'YES' : 'NO'}`);
+                                
+                                if (input) {
+                                    const value = fieldMapping[fieldId] || '';
+                                    input.value = value;
+                                    this.updateDebug(`Set ${fieldId} to: ${value}`);
+                                } else {
+                                    this.updateDebug(`ERROR: Field ${fieldId} not found!`);
+                                }
+                            });
+                            
+                            form.dataset.editingSizeId = sizeId;
+                            this.updateDebug('Form filled successfully');
+                        } else {
+                            this.updateDebug('ERROR: Form not found!');
+                        }
+                    } else {
+                        this.updateDebug('ERROR: Size not found!');
+                    }
+                } catch (error) {
+                    console.error('Error in editSize:', error);
+                    this.updateDebug('ERROR in editSize: ' + error.message);
+                }
+            },
+            
+            clearForm() {
+                const form = document.getElementById('sizes-form');
+                if (form) {
+                    form.reset();
+                    delete form.dataset.editingSizeId;
+                    this.updateDebug('Form cleared');
+                }
+            }
+        };
+
+        // Global functions
+        function clearForm() {
+            testApp.clearForm();
+        }
+
+        function testEdit() {
+            // Create a test size first
+            const testSize = {
+                name: 'تست ویرایش',
+                dressLength: 100,
+                dressWidth: 80,
+                pendulumLength: 50,
+                pendulumWidth: 40,
+                notes: 'این یک تست است',
+                createdAt: new Date().toISOString()
+            };
+            
+            dbManager.saveSize(testSize).then(() => {
+                testApp.updateDebug('Test size created, reloading...');
+                testApp.loadSavedSizes();
+            }).catch(error => {
+                testApp.updateDebug('Error creating test size: ' + error.message);
+            });
+        }
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            testApp.init();
+        });
+    </script>
+</body>
+</html>

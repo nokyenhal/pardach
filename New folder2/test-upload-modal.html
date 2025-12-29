@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست Modal بارگذاری طرح‌ها</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            min-height: 100vh;
+            direction: rtl !important;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 1200px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-btn {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            margin: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .upload-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .upload-modal.show {
+            display: block;
+        }
+
+        .upload-modal .modal-content {
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            border-radius: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .upload-modal .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+
+        .upload-modal .modal-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .upload-modal .close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-modal .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .upload-modal .modal-body {
+            height: calc(100vh - 120px);
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .upload-modal .modal-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            height: 60px;
+            z-index: 1000;
+        }
+
+        .upload-modal-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 0;
+            height: 100%;
+            background: #f8f9fa;
+        }
+
+        .batch-labeling-sidebar {
+            width: 400px;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .sidebar-header {
+            padding: 2rem 2.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0;
+        }
+
+        .sidebar-header h4 {
+            margin: 0 0 0.5rem 0;
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .main-content-area {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: calc(100vh - 120px);
+        }
+
+        .file-preview-item {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #e5e7eb;
+            min-height: 350px;
+            overflow: hidden;
+        }
+
+        .file-preview-item:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .file-preview-image {
+            width: 100%;
+            flex: 1;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            min-height: 240px;
+            position: relative;
+        }
+
+        .file-preview-info {
+            text-align: center;
+        }
+
+        .file-preview-info h5 {
+            margin: 0 0 0.5rem 0;
+            color: #374151;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .file-preview-info p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .labeling-form {
+            padding: 1.5rem 2rem;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .upload-modal-layout {
+                grid-template-columns: 1fr;
+                grid-template-rows: 250px 1fr;
+            }
+
+            .batch-labeling-sidebar {
+                width: 100%;
+                height: 250px;
+                border-right: none;
+                border-bottom: 2px solid #e2e8f0;
+            }
+
+            .file-preview-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                padding: 1rem;
+                gap: 1rem;
+            }
+
+            .file-preview-item {
+                min-height: 280px;
+            }
+
+            .file-preview-image {
+                min-height: 180px;
+            }
+
+            .upload-modal .modal-footer {
+                height: 70px;
+                padding: 1rem;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .upload-modal .modal-footer .btn {
+                min-width: 120px;
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="text-center mb-4">
+            <i class="fas fa-upload text-primary me-2"></i>
+            تست Modal بارگذاری طرح‌ها (Full Screen)
+        </h1>
+
+        <div class="text-center mb-4">
+            <p class="text-muted">این تست، modal بارگذاری طرح‌ها را در اندازه کامل صفحه نمایش می‌دهد.</p>
+        </div>
+
+        <div class="text-center">
+            <button class="btn btn-primary demo-btn" onclick="openUploadModal()">
+                <i class="fas fa-upload"></i>
+                باز کردن Modal بارگذاری طرح‌ها
+            </button>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle me-2"></i>ویژگی‌های جدید:</h5>
+                    <ul class="mb-0">
+                        <li>اندازه کامل صفحه (100vw × 100vh)</li>
+                        <li>کارت‌های طرح بزرگ‌تر (350px ارتفاع)</li>
+                        <li>تصاویر پیش‌نمایش بزرگ‌تر (240px ارتفاع)</li>
+                        <li>Sidebar گسترده‌تر (400px عرض)</li>
+                        <li>Footer ثابت در پایین صفحه</li>
+                        <li>Responsive برای موبایل و تبلت</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert alert-success">
+                    <h5><i class="fas fa-check-circle me-2"></i>بهبود‌های UX:</h5>
+                    <ul class="mb-0">
+                        <li>فضای بیشتر برای مشاهده کارت‌ها</li>
+                        <li>اسکرول نرم در بخش‌های مختلف</li>
+                        <li>انیمیشن‌های بهتر برای hover</li>
+                        <li>تایپوگرافی بهبود یافته</li>
+                        <li>Shadow و border-radius بهتر</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Designs Modal - Full Screen -->
+    <div id="upload-designs-modal" class="upload-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-upload"></i> بارگذاری طرح‌ها</h3>
+                <button class="close-btn" onclick="closeUploadModal()" aria-label="بستن مودال">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="upload-modal-layout">
+                    <!-- Sidebar for Batch Labeling -->
+                    <div id="batch-labeling-section" class="batch-labeling-sidebar">
+                        <div class="sidebar-header">
+                            <h4>تنظیمات طرح‌ها</h4>
+                        </div>
+
+                        <div class="labeling-form">
+                            <div class="form-group">
+                                <label>برچسب‌ها:</label>
+                                <div class="tag-selector-container">
+                                    <div class="tag-input-group">
+                                        <input type="text" id="new-tag-input" placeholder="افزودن برچسب جدید..." class="form-control">
+                                        <button type="button" class="btn btn-outline btn-sm" id="add-tag-btn">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="tag-selector" id="tag-selector">
+                                        <div class="tag-item" data-tag="دکوک یا سبزو">دکوک یا سبزو</div>
+                                        <div class="tag-item" data-tag="پلیوار">پلیوار</div>
+                                        <div class="tag-item" data-tag="بنارسی">بنارسی</div>
+                                        <div class="tag-item" data-tag="آدینک">آدینک</div>
+                                        <div class="tag-item" data-tag="مرچوک">مرچوک</div>
+                                        <div class="tag-item" data-tag="باغ بهار">باغ بهار</div>
+                                        <div class="tag-item" data-tag="کشوک">کشوک</div>
+                                        <div class="tag-item" data-tag="سفید">سفید</div>
+                                        <div class="tag-item" data-tag="کرم">کرم</div>
+                                        <div class="tag-item" data-tag="قهوه‌ای">قهوه‌ای</div>
+                                        <div class="tag-item" data-tag="مشکی">مشکی</div>
+                                        <div class="tag-item" data-tag="ابی">ابی</div>
+                                        <div class="tag-item" data-tag="سبز">سبز</div>
+                                        <div class="tag-item" data-tag="قرمز">قرمز</div>
+                                        <div class="tag-item" data-tag="زرد">زرد</div>
+                                        <div class="tag-item" data-tag="بنفش">بنفش</div>
+                                        <div class="tag-item" data-tag="نارنجی">نارنجی</div>
+                                        <div class="tag-item" data-tag="صورتی">صورتی</div>
+                                        <div class="tag-item" data-tag="طوسی">طوسی</div>
+                                        <div class="tag-item" data-tag="طلایی">طلایی</div>
+                                        <div class="tag-item" data-tag="نقره‌ای">نقره‌ای</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Area -->
+                    <div class="main-content-area">
+                        <div class="preview-container">
+                            <div class="file-preview-grid" id="file-preview-grid">
+                                <!-- Demo File Preview Items -->
+                                <div class="file-preview-item" onclick="toggleSelection(this)">
+                                    <div class="file-preview-image">
+                                        <div style="width: 100%; height: 100%; background: linear-gradient(45deg, #667eea, #764ba2); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                    </div>
+                                    <div class="file-preview-info">
+                                        <h5>طرح ۱</h5>
+                                        <p>SVG - ۲۴۰×۱۸۰ پیکسل</p>
+                                    </div>
+                                </div>
+
+                                <div class="file-preview-item" onclick="toggleSelection(this)">
+                                    <div class="file-preview-image">
+                                        <div style="width: 100%; height: 100%; background: linear-gradient(45deg, #f093fb, #f5576c); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                                            <i class="fas fa-palette"></i>
+                                        </div>
+                                    </div>
+                                    <div class="file-preview-info">
+                                        <h5>طرح ۲</h5>
+                                        <p>SVG - ۳۲۰×۲۴۰ پیکسل</p>
+                                    </div>
+                                </div>
+
+                                <div class="file-preview-item" onclick="toggleSelection(this)">
+                                    <div class="file-preview-image">
+                                        <div style="width: 100%; height: 100%; background: linear-gradient(45deg, #4facfe, #00f2fe); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                    </div>
+                                    <div class="file-preview-info">
+                                        <h5>طرح ۳</h5>
+                                        <p>SVG - ۲۸۰×۲۱۰ پیکسل</p>
+                                    </div>
+                                </div>
+
+                                <div class="file-preview-item" onclick="toggleSelection(this)">
+                                    <div class="file-preview-image">
+                                        <div style="width: 100%; height: 100%; background: linear-gradient(45deg, #43e97b, #38f9d7); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                                            <i class="fas fa-heart"></i>
+                                        </div>
+                                    </div>
+                                    <div class="file-preview-info">
+                                        <h5>طرح ۴</h5>
+                                        <p>SVG - ۳۶۰×۲۷۰ پیکسل</p>
+                                    </div>
+                                </div>
+
+                                <div class="file-preview-item" onclick="toggleSelection(this)">
+                                    <div class="file-preview-image">
+                                        <div style="width: 100%; height: 100%; background: linear-gradient(45deg, #fa709a, #fee140); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                                            <i class="fas fa-sun"></i>
+                                        </div>
+                                    </div>
+                                    <div class="file-preview-info">
+                                        <h5>طرح ۵</h5>
+                                        <p>SVG - ۳۰۰×۲۲۵ پیکسل</p>
+                                    </div>
+                                </div>
+
+                                <div class="file-preview-item" onclick="toggleSelection(this)">
+                                    <div class="file-preview-image">
+                                        <div style="width: 100%; height: 100%; background: linear-gradient(45deg, #a8edea, #fed6e3); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                                            <i class="fas fa-moon"></i>
+                                        </div>
+                                    </div>
+                                    <div class="file-preview-info">
+                                        <h5>طرح ۶</h5>
+                                        <p>SVG - ۲۵۰×۱۸۸ پیکسل</p>
+                                    </div>
+                                </div>
+
+                                <div class="file-preview-item" onclick="toggleSelection(this)">
+                                    <div class="file-preview-image">
+                                        <div style="width: 100%; height: 100%; background: linear-gradient(45deg, #ff9a9e, #fecfef); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                                            <i class="fas fa-cloud"></i>
+                                        </div>
+                                    </div>
+                                    <div class="file-preview-info">
+                                        <h5>طرح ۷</h5>
+                                        <p>SVG - ۳۴۰×۲۵۵ پیکسل</p>
+                                    </div>
+                                </div>
+
+                                <div class="file-preview-item" onclick="toggleSelection(this)">
+                                    <div class="file-preview-image">
+                                        <div style="width: 100%; height: 100%; background: linear-gradient(45deg, #ffecd2, #fcb69f); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                                            <i class="fas fa-leaf"></i>
+                                        </div>
+                                    </div>
+                                    <div class="file-preview-info">
+                                        <h5>طرح ۸</h5>
+                                        <p>SVG - ۲۷۰×۲۰۳ پیکسل</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeUploadModal()">لغو</button>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="button" class="btn btn-primary">
+                        <i class="fas fa-check"></i> اعمال به موارد انتخاب‌شده
+                    </button>
+                    <button type="button" class="btn btn-success">
+                        <i class="fas fa-check-circle"></i> ثبت و تکمیل بارگذاری
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openUploadModal() {
+            const modal = document.getElementById('upload-designs-modal');
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeUploadModal() {
+            const modal = document.getElementById('upload-designs-modal');
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        function toggleSelection(item) {
+            item.classList.toggle('selected');
+            const isSelected = item.classList.contains('selected');
+
+            if (isSelected) {
+                item.style.borderColor = '#3b82f6';
+                item.style.boxShadow = '0 8px 24px rgba(59, 130, 246, 0.3)';
+            } else {
+                item.style.borderColor = '#e5e7eb';
+                item.style.boxShadow = '0 4px 16px rgba(0, 0, 0, 0.12)';
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('upload-designs-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeUploadModal();
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeUploadModal();
+            }
+        });
+
+        // Add some interactive features
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects
+            const items = document.querySelectorAll('.file-preview-item');
+            items.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    if (!this.classList.contains('selected')) {
+                        this.style.transform = 'translateY(-4px)';
+                    }
+                });
+
+                item.addEventListener('mouseleave', function() {
+                    if (!this.classList.contains('selected')) {
+                        this.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+
+            // Add click effects to buttons
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('mousedown', function() {
+                    this.style.transform = 'scale(0.95)';
+                });
+
+                btn.addEventListener('mouseup', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نرم‌افزار مدیریت سفارشات</title>
+    <!-- <link rel="manifest" href="manifest.json"> -->
+    <meta name="theme-color" content="#667eea">
+    <!-- Bootstrap 5.3 - Local -->
+    <link href="bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome - Local (after Bootstrap to override if needed) -->
+    <link href="assets/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom Styles (after all frameworks) -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Shoelace Web Components -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.12.0/cdn/themes/light.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.12.0/cdn/shoelace-autoloader.js"></script>
+    <script src="bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Grid.js -->
+    <link href="https://unpkg.com/gridjs/dist/theme/mermaid.min.css" rel="stylesheet" />
+    <script src="https://unpkg.com/gridjs/dist/gridjs.umd.js"></script>
+
+    <!-- Day.js with Jalaliday -->
+    <script src="https://unpkg.com/dayjs@1.11.10/dayjs.min.js"></script>
+    <script src="https://unpkg.com/dayjs@1.11.10/plugin/customParseFormat.js"></script>
+    <script src="https://unpkg.com/dayjs@1.11.10/plugin/calendar.js"></script>
+    <script src="https://unpkg.com/dayjs@1.11.10/plugin/relativeTime.js"></script>
+    <script src="https://unpkg.com/dayjs@1.11.10/plugin/locale.js"></script>
+    <script src="https://unpkg.com/jalaliday@1.0.0/dist/jalaliday.min.js"></script>
+    
+    <!-- JSZip for file compression -->
+    <script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+</head>
+<body class="bg-light">
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1><i class="fas fa-shopping-cart"></i> سیستم مدیریت سفارشات</h1>
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-secondary" id="load-sample-btn" title="بارگذاری داده‌های نمونه">
+                    <i class="fas fa-database"></i>
+                </button>
+                <button class="btn btn-outline-danger" id="reset-db-btn" title="پاک کردن پایگاه داده (برای تست)">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <div class="badge bg-success fs-6 px-3 py-2">
+                    <i class="fas fa-wifi me-1" id="connection-icon"></i>
+                    <span id="connection-status">آنلاین</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs" role="tablist" aria-label="منوی اصلی">
+            <button class="tab-button active" data-tab="orders" role="tab" aria-selected="true" aria-controls="orders-panel" id="orders-tab">
+                <i class="fas fa-plus-circle"></i>
+                ثبت سفارش
+            </button>
+            <button class="tab-button" data-tab="sizes" role="tab" aria-selected="false" aria-controls="sizes-panel" id="sizes-tab">
+                <i class="fas fa-ruler"></i>
+                اندازه‌ها
+            </button>
+            <button class="tab-button" data-tab="sets" role="tab" aria-selected="false" aria-controls="sets-panel" id="sets-tab">
+                <i class="fas fa-layer-group"></i>
+                ست
+            </button>
+            <button class="tab-button" data-tab="catalog" role="tab" aria-selected="false" aria-controls="catalog-panel" id="catalog-tab">
+                <i class="fas fa-book"></i>
+                کاتالوگ
+            </button>
+            <button class="tab-button" data-tab="customers" role="tab" aria-selected="false" aria-controls="customers-panel" id="customers-tab">
+                <i class="fas fa-users"></i>
+                مشتریان
+            </button>
+        </nav>
+
+        <!-- Tab Content -->
+        <main class="tab-content">
+            <!-- ثبت سفارش Tab -->
+            <div id="orders" class="tab-panel active" role="tabpanel" aria-labelledby="orders-tab" aria-hidden="false">
+                <div class="panel-header">
+                    <h2><i class="fas fa-plus-circle"></i> ثبت سفارش جدید</h2>
+                </div>
+                <form id="order-form" class="form">
+                    <div class="accordion-container">
+                        <!-- Customer Information Accordion -->
+                        <div class="accordion-item active">
+                            <div class="accordion-header" onclick="app.toggleAccordion('customer-accordion')">
+                                <div class="accordion-title">
+                                    <i class="fas fa-user"></i>
+                                    <span>اطلاعات مشتری</span>
+                                </div>
+                                <div class="accordion-actions">
+                                    <button type="button" class="btn btn-outline btn-sm" id="search-customer-btn" title="جستجوی مشتری موجود" onclick="event.stopPropagation(); app.showCustomerSearchModal()">
+                                        <i class="fas fa-search"></i> جستجو
+                                    </button>
+                                    <button type="button" class="btn btn-outline btn-sm" id="view-customer-history-btn" style="display: none;" title="مشاهده سوابق مشتری" onclick="event.stopPropagation(); app.showCustomerHistoryModal()">
+                                        <i class="fas fa-history"></i> سوابق
+                                    </button>
+                                    <button type="button" class="btn btn-outline btn-sm" id="clear-customer-btn" title="پاک کردن فرم مشتری" onclick="event.stopPropagation(); app.clearCustomerForm()">
+                                        <i class="fas fa-eraser"></i> پاک کردن
+                                    </button>
+                                </div>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content" id="customer-accordion">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="customer-name">
+                                            <i class="fas fa-user"></i> نام مشتری *
+                                        </label>
+                                        <input type="text" class="form-control" id="customer-name" required placeholder="نام و نام خانوادگی مشتری">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="customer-phone">
+                                            <i class="fas fa-phone"></i> شماره تماس *
+                                        </label>
+                                        <input type="tel" class="form-control" id="customer-phone" required placeholder="09123456789">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="customer-city">
+                                            <i class="fas fa-map-marker-alt"></i> شهر
+                                        </label>
+                                        <input type="text" class="form-control" id="customer-city" placeholder="تهران، اصفهان، مشهد...">
+                                    </div>
+                                    <div class="form-group full-width">
+                                        <label for="customer-address">
+                                            <i class="fas fa-home"></i> آدرس کامل
+                                        </label>
+                                        <textarea class="form-control" id="customer-address" rows="3" placeholder="آدرس کامل مشتری شامل خیابان، پلاک، کدپستی..."></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="customer-info-display" id="customer-info-display" style="display: none;">
+                                    <div class="customer-summary-card">
+                                        <div class="customer-avatar">
+                                            <i class="fas fa-user-circle"></i>
+                                        </div>
+                                        <div class="customer-details">
+                                            <h4 id="display-customer-name"></h4>
+                                            <p id="display-customer-phone"></p>
+                                            <p id="display-customer-location"></p>
+                                            <div class="customer-stats">
+                                                <span class="stat-item">
+                                                    <i class="fas fa-shopping-cart"></i>
+                                                    <span id="display-order-count">0 سفارش</span>
+                                                </span>
+                                                <span class="stat-item">
+                                                    <i class="fas fa-calendar"></i>
+                                                    <span id="display-member-since">عضو از امروز</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order Information Accordion -->
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="app.toggleAccordion('order-info-accordion')">
+                                <div class="accordion-title">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>اطلاعات سفارش</span>
+                                </div>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content" id="order-info-accordion">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="order-date">تاریخ سفارش:</label>
+                                        <input type="date" class="form-control" id="order-date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="delivery-date">تاریخ تحویل:</label>
+                                        <input type="date" class="form-control" id="delivery-date" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="order-notes">توضیحات سفارش:</label>
+                                    <textarea class="form-control" id="order-notes" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order Items Accordion -->
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="app.toggleAccordion('order-items-accordion')">
+                                <div class="accordion-title">
+                                    <i class="fas fa-tshirt"></i>
+                                    <span>آیتم‌های سفارش</span>
+                                </div>
+                                <div class="accordion-actions">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="add-item-btn" onclick="event.stopPropagation(); app.addOrderItem()">
+                                        <i class="fas fa-plus"></i> افزودن آیتم
+                                    </button>
+                                </div>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content" id="order-items-accordion">
+                                <div id="order-items-container">
+                                    <div class="order-item" data-item-index="0">
+                                        <div class="item-header">
+                                            <h4>آیتم ۱</h4>
+                                            <button type="button" class="btn btn-danger btn-sm remove-item" onclick="app.removeOrderItem(0)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label>نوع آیتم:</label>
+                                                <select class="form-select" name="itemType" required>
+                                                    <option value="">انتخاب کنید</option>
+                                                    <option value="set">ست</option>
+                                                    <option value="dress">لباس</option>
+                                                    <option value="suit">کت و شلوار</option>
+                                                    <option value="shirt">پیراهن</option>
+                                                    <option value="pants">شلوار</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>اندازه:</label>
+                                                <div class="size-input-group">
+                                                    <input type="text" class="form-control" name="size" placeholder="مثال: M, 48, 52" readonly>
+                                                    <button type="button" class="btn btn-outline btn-sm" onclick="app.openDimensionsModal(this)">
+                                                        <i class="fas fa-ruler"></i> تنظیم اندازه‌ها
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label>نوع پارچه:</label>
+                                                <input type="text" class="form-control" name="fabricType" placeholder="مثال: کتان، پلی‌استر">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>رنگ پارچه:</label>
+                                                <input type="text" class="form-control" name="fabricColor" placeholder="مثال: مشکی، آبی">
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>توضیحات آیتم:</label>
+                                            <textarea class="form-control" name="itemNotes" rows="2" placeholder="توضیحات خاص این آیتم"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> ثبت سفارش
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Orders List -->
+                <div class="orders-list">
+                    <div class="list-header">
+                        <h3>سفارشات ثبت شده</h3>
+                        <div class="search-controls">
+                            <div class="search-box">
+                                <input type="text" id="search-orders" placeholder="جستجو در سفارشات...">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <select id="filter-status">
+                                <option value="">همه وضعیت‌ها</option>
+                                <option value="pending">در انتظار</option>
+                                <option value="in-progress">در حال انجام</option>
+                                <option value="completed">تکمیل شده</option>
+                            </select>
+                            <input type="date" id="filter-date-from" placeholder="از تاریخ">
+                            <input type="date" id="filter-date-to" placeholder="تا تاریخ">
+                        </div>
+                    </div>
+                    <div id="orders-container" class="orders-grid"></div>
+                </div>
+            </div>
+
+            <!-- اندازه‌ها Tab -->
+            <div id="sizes" class="tab-panel" role="tabpanel" aria-labelledby="sizes-tab" aria-hidden="true">
+                <div class="panel-header">
+                    <h2><i class="fas fa-ruler"></i> مدیریت اندازه‌ها</h2>
+                    <button class="btn btn-primary" id="add-size-btn">
+                        <i class="fas fa-plus"></i> افزودن اندازه جدید
+                    </button>
+                </div>
+                
+                <div class="form-container">
+                    <form id="sizes-form">
+                        <div class="form-section">
+                            <h3>اندازه‌های اصلی لباس</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dress-length">طول لباس (سانتی‌متر):</label>
+                                    <input type="number" id="dress-length" name="dressLength" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="dress-width">عرض لباس (سانتی‌متر):</label>
+                                    <input type="number" id="dress-width" name="dressWidth" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h3>اندازه‌های پندول</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pendulum-length">طول پندول (سانتی‌متر):</label>
+                                    <input type="number" id="pendulum-length" name="pendulumLength" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="pendulum-width">عرض پندول (سانتی‌متر):</label>
+                                    <input type="number" id="pendulum-width" name="pendulumWidth" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h3>اندازه‌های آستین و پانچک</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sleeve-size">اندازه آستین (سانتی‌متر):</label>
+                                    <input type="number" id="sleeve-size" name="sleeveSize" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="panel-size">اندازه پانچک (سانتی‌متر):</label>
+                                    <input type="number" id="panel-size" name="panelSize" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h3>اندازه‌های یقه</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="collar-width">عرض یقه (سانتی‌متر):</label>
+                                    <input type="number" id="collar-width" name="collarWidth" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="collar-length">طول یقه (سانتی‌متر):</label>
+                                    <input type="number" id="collar-length" name="collarLength" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h3>فاصله‌ها و موقعیت‌ها</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="skirt-distance">فاصله دامن از پایین لباس (سانتی‌متر):</label>
+                                    <input type="number" id="skirt-distance" name="skirtDistance" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="pendulum-cuff-distance">فاصله پندول از رکب (سانتی‌متر):</label>
+                                    <input type="number" id="pendulum-cuff-distance" name="pendulumCuffDistance" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="fabric-side-distance">فاصله جانبی پارچه (سانتی‌متر):</label>
+                                    <input type="number" id="fabric-side-distance" name="fabricSideDistance" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="fabric-top-distance">فاصله از بالا پارچه (سانتی‌متر):</label>
+                                    <input type="number" id="fabric-top-distance" name="fabricTopDistance" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h3>اطلاعات اضافی</h3>
+                            <div class="form-group">
+                                <label for="size-name">نام اندازه:</label>
+                                <input type="text" id="size-name" name="sizeName" placeholder="مثال: اندازه استاندارد، اندازه بزرگ">
+                            </div>
+                            <div class="form-group">
+                                <label for="size-notes">یادداشت‌ها:</label>
+                                <textarea id="size-notes" name="sizeNotes" rows="3" placeholder="توضیحات اضافی در مورد این اندازه..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="clear-sizes-btn">
+                                <i class="fas fa-eraser"></i> پاک کردن همه
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> ذخیره اندازه
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="saved-sizes-section">
+                    <h3>اندازه‌های ذخیره شده</h3>
+                    <div id="saved-sizes-container" class="sizes-grid">
+                        <!-- Saved sizes will be displayed here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ست Tab -->
+            <div id="sets" class="tab-panel" role="tabpanel" aria-labelledby="sets-tab" aria-hidden="true">
+                <div class="panel-header">
+                    <h2><i class="fas fa-layer-group"></i> مدیریت ست‌ها</h2>
+                    <button class="btn btn-primary" id="add-set-btn">
+                        <i class="fas fa-plus"></i> افزودن ست
+                    </button>
+                </div>
+                <div id="sets-container" class="sets-grid"></div>
+            </div>
+
+            <!-- کاتالوگ Tab -->
+            <div id="catalog" class="tab-panel" role="tabpanel" aria-labelledby="catalog-tab" aria-hidden="true">
+                <div class="panel-header">
+                    <h2><i class="fas fa-book"></i> کاتالوگ طرح‌ها</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="upload-designs-btn">
+                            <i class="fas fa-upload"></i> بارگذاری طرح‌ها
+                        </button>
+                        <button class="btn btn-outline" id="edit-designs-btn">
+                            <i class="fas fa-edit"></i> ویرایش طرح‌ها
+                        </button>
+                        <button class="btn btn-warning" id="fix-files-btn" onclick="app.fixExistingFiles()">
+                            <i class="fas fa-tools"></i> تعمیر فایل‌ها
+                        </button>
+                        <div class="view-mode-toggle">
+                            <button class="btn btn-outline" id="grid-2-btn" title="نمای شبکه‌ای ۲ ستونی" onclick="app.switchViewMode('grid-2')">
+                                <i class="fas fa-th-large"></i> ۲
+                            </button>
+                            <button class="btn btn-outline active" id="grid-3-btn" title="نمای شبکه‌ای ۳ ستونی" onclick="app.switchViewMode('grid-3')">
+                                <i class="fas fa-th"></i> ۳
+                            </button>
+                            <button class="btn btn-outline" id="grid-4-btn" title="نمای شبکه‌ای ۴ ستونی" onclick="app.switchViewMode('grid-4')">
+                                <i class="fas fa-th"></i> ۴
+                            </button>
+                            <button class="btn btn-outline" id="family-view-btn" title="نمای خانواده">
+                                <i class="fas fa-users"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Filter Section - Compact Row Layout -->
+                <div class="filter-section">
+                    <div class="filter-row">
+                        <!-- Grid Density Controls -->
+                        <div class="grid-density-controls">
+                            <label class="control-label">چینش:</label>
+                            <div class="density-buttons">
+                                <button class="density-btn" onclick="setCatalogGridDensity(2)" title="2 ستون">۲</button>
+                                <button class="density-btn" onclick="setCatalogGridDensity(3)" title="3 ستون">۳</button>
+                                <button class="density-btn active" onclick="setCatalogGridDensity(4)" title="4 ستون">۴</button>
+                                <button class="density-btn" onclick="setCatalogGridDensity(6)" title="6 ستون">۶</button>
+                                <button class="density-btn" onclick="setCatalogGridDensity(8)" title="8 ستون">۸</button>
+                            </div>
+                        </div>
+
+                        <!-- Search Box -->
+                        <div class="search-box">
+                            <input type="text" id="catalog-search" placeholder="جستجو در طرح‌ها...">
+                            <i class="fas fa-search"></i>
+                        </div>
+
+                        <!-- Filter Dropdowns - Compact -->
+                        <div class="filter-dropdowns">
+                            <select id="filter-type" class="filter-select">
+                                <option value="">همه انواع</option>
+                                <option value="family">خانواده</option>
+                                <option value="گل">گل</option>
+                                <option value="کپ گل">کپ گل</option>
+                                <option value="بنک">بنک</option>
+                                <option value="ابزار">ابزار</option>
+                                <option value="تک">تک</option>
+                                <option value="درزی">درزی</option>
+                            </select>
+
+                            <select id="filter-status" class="filter-select">
+                                <option value="">همه وضعیت‌ها</option>
+                                <option value="new">جدید</option>
+                                <option value="labeled">برچسب‌گذاری شده</option>
+                                <option value="registered">ثبت شده</option>
+                                <option value="family-linked">متصل به خانواده</option>
+                            </select>
+
+                            <select id="filter-family" class="filter-select">
+                                <option value="">همه خانواده‌ها</option>
+                                <option value="no-family">بدون خانواده</option>
+                            </select>
+
+                            <select id="sort-options" class="filter-select">
+                                <option value="newest">جدیدترین</option>
+                                <option value="oldest">قدیمی‌ترین</option>
+                                <option value="code">کد (g001...b001...)</option>
+                                <option value="name">نام فایل</option>
+                            </select>
+                        </div>
+
+                        <!-- Stats Display -->
+                        <div class="catalog-stats">
+                            <div class="stat-item">
+                                <span class="stat-value" id="catalog-total">0</span>
+                                <span class="stat-label">کل</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="catalog-visible">0</span>
+                                <span class="stat-label">نمایش</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="catalog-selected">0</span>
+                                <span class="stat-label">انتخاب</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Catalog Display -->
+                <div id="catalog-container" class="catalog-container">
+                    <div id="catalog-grid-view" class="catalog-grid-view">
+                        <!-- Grid view -->
+                        </div>
+                    </div>
+
+                <!-- Family View -->
+                <div id="family-view" class="family-view" style="display: none;">
+                    <div class="family-header">
+                        <button class="btn btn-outline" id="back-to-catalog-btn">
+                            <i class="fas fa-arrow-right"></i> بازگشت به کاتالوگ
+                        </button>
+                        <h3 id="family-name">نام خانواده</h3>
+                        <button class="btn btn-primary" id="add-family-member-btn">
+                            <i class="fas fa-plus"></i> افزودن عضو
+                        </button>
+                    </div>
+                    <div id="family-members" class="family-members-grid"></div>
+                </div>
+            </div>
+
+            <!-- مشتریان Tab -->
+            <div id="customers" class="tab-panel" role="tabpanel" aria-labelledby="customers-tab" aria-hidden="true">
+                <div class="panel-header">
+                    <h2><i class="fas fa-users"></i> مدیریت مشتریان</h2>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <input type="text" id="search-customers" placeholder="جستجو در مشتریان...">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="filter-controls">
+                            <select id="filter-customers-city">
+                                <option value="">همه شهرها</option>
+                                <option value="تهران">تهران</option>
+                                <option value="اصفهان">اصفهان</option>
+                                <option value="مشهد">مشهد</option>
+                                <option value="شیراز">شیراز</option>
+                                <option value="تبریز">تبریز</option>
+                            </select>
+                        </div>
+                        <div class="view-toggle">
+                            <button class="btn btn-outline active" id="grid-view-customers" title="نمای کارتی">
+                                <i class="fas fa-th"></i>
+                            </button>
+                            <button class="btn btn-outline" id="table-view-customers" title="نمای جدولی">
+                                <i class="fas fa-table"></i>
+                            </button>
+                        </div>
+                        <button class="btn btn-primary" id="add-customer-btn">
+                            <i class="fas fa-plus"></i> افزودن مشتری
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="customers-stats" id="customers-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="total-customers">0</h3>
+                            <p>کل مشتریان</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="total-orders">0</h3>
+                            <p>کل سفارشات</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="cities-count">0</h3>
+                            <p>شهرهای مختلف</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="customers-container" class="customers-grid"></div>
+                <div id="customers-table-container" style="display: none;">
+                    <!-- Grid.js table will be rendered here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Customer Modal -->
+    <dialog id="customer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">عنوان</h3>
+                <button class="close-btn" id="close-modal" aria-label="بستن مودال">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Dimensions Modal -->
+    <dialog id="dimensions-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-ruler"></i> انتخاب اندازه</h3>
+                <button class="close-btn" onclick="app.closeDimensionsModal()" aria-label="بستن مودال">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="dimensions-form">
+                    <div class="form-section">
+                        <h4>انتخاب اندازه از پیش تعریف شده</h4>
+                        <div class="form-group">
+                            <label for="preset-size">اندازه:</label>
+                            <select id="preset-size" name="presetSize" onchange="app.loadPresetSize(this.value)">
+                                <option value="">انتخاب اندازه...</option>
+                                <!-- Preset sizes will be loaded here -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h4>تنظیم اندازه‌های اصلی</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fabric-length">طول لباس (سانتی‌متر):</label>
+                                <input type="number" id="fabric-length" name="fabricLength" step="0.1" min="0" placeholder="0.0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fabric-width">عرض لباس (سانتی‌متر):</label>
+                                <input type="number" id="fabric-width" name="fabricWidth" step="0.1" min="0" placeholder="0.0" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h4>اطلاعات اضافی</h4>
+                        <div class="form-group">
+                            <label for="fabric-notes">یادداشت‌ها:</label>
+                            <textarea id="fabric-notes" name="fabricNotes" rows="3" placeholder="توضیحات اضافی در مورد این سفارش..."></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="app.closeDimensionsModal()">لغو</button>
+                <button type="button" class="btn btn-outline" onclick="app.openAdvancedSizes()">
+                    <i class="fas fa-cog"></i> اندازه پیشرفته
+                </button>
+                <button type="button" class="btn btn-primary" onclick="app.saveDimensions()">ذخیره اندازه‌ها</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Upload Designs Modal -->
+    <dialog id="upload-designs-modal" class="modal upload-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-upload"></i> بارگذاری طرح‌ها</h3>
+                <button class="close-btn" onclick="app.closeUploadModal()" aria-label="بستن مودال">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Hidden file input -->
+                <input type="file" id="file-input" multiple accept=".svg" style="display: none;">
+                
+                <!-- Upload Progress -->
+                <div id="upload-progress" class="upload-progress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">در حال پردازش...</div>
+                </div>
+
+                <!-- Main Content Layout -->
+                <div class="upload-modal-layout">
+                    <!-- Sidebar for Batch Labeling -->
+                    <div id="batch-labeling-section" class="batch-labeling-sidebar" style="display: none;">
+                        <div class="sidebar-header">
+                            <h4>تنظیمات طرح‌ها</h4>
+                        </div>
+                        
+                        <div class="labeling-form">
+                            <div class="form-group">
+                                <label>برچسب‌ها:</label>
+                                <div class="tag-selector-container">
+                                    <div class="tag-input-group">
+                                        <input type="text" id="new-tag-input" placeholder="افزودن برچسب جدید..." class="form-control">
+                                        <button type="button" class="btn btn-outline btn-sm" id="add-tag-btn">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="tag-selector" id="tag-selector">
+                                        <div class="tag-item" data-tag="دکوک یا سبزو">دکوک یا سبزو</div>
+                                        <div class="tag-item" data-tag="پلیوار">پلیوار</div>
+                                        <div class="tag-item" data-tag="بنارسی">بنارسی</div>
+                                        <div class="tag-item" data-tag="آدینک">آدینک</div>
+                                        <div class="tag-item" data-tag="مرچوک">مرچوک</div>
+                                        <div class="tag-item" data-tag="باغ بهار">باغ بهار</div>
+                                        <div class="tag-item" data-tag="کشوک">کشوک</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>نوع طرح:</label>
+                                <select id="design-type" class="form-control">
+                                    <option value="">انتخاب کنید</option>
+                                    <option value="گل">گل</option>
+                                    <option value="کپ گل">کپ گل</option>
+                                    <option value="بنک">بنک</option>
+                                    <option value="ابزار">ابزار</option>
+                                    <option value="تک">تک</option>
+                                    <option value="درزی">درزی</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group" id="family-section">
+                                <label>خانواده:</label>
+                                <div class="family-options">
+                                    <label class="radio-option">
+                                        <input type="radio" name="family-action" value="new" id="new-family">
+                                        <span>ایجاد خانواده جدید با این گل</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="family-action" value="existing" id="existing-family">
+                                        <span>انتخاب خانواده موجود</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="family-action" value="assign" id="assign-family">
+                                        <span>اختصاص به خانواده</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="family-action" value="none" id="no-family">
+                                        <span>بدون خانواده فعلاً</span>
+                                    </label>
+                                </div>
+                                <select id="family-select" class="form-control" style="display: none;">
+                                    <option value="">انتخاب خانواده...</option>
+                                </select>
+                                <div id="no-families-message" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; color: #6c757d;">
+                                    <i class="fas fa-info-circle"></i> هیچ خانواده‌ای موجود نیست. ابتدا یک گل ایجاد کرده و "ایجاد خانواده جدید" را انتخاب کنید.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Uploaded Designs Preview -->
+                        <div id="uploaded-designs-preview" class="uploaded-designs-preview" style="display: none;">
+                            <h4>طرح‌های بارگذاری شده:</h4>
+                            <div id="uploaded-designs-grid" class="uploaded-designs-grid"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Main Content Area -->
+                    <div class="main-content-area">
+                        <!-- File Preview Section -->
+                        <div id="file-preview-section" class="file-preview-section" style="display: none;">
+                            <!-- Preview Controls Header -->
+                            <div class="preview-controls-header">
+                                <div class="preview-controls-left">
+                                    <div class="selection-info">
+                                        <span id="selected-count">0 مورد انتخاب شده</span>
+                                    </div>
+                                    <div class="selection-buttons">
+                                        <button class="btn btn-outline btn-sm" id="select-all-btn">انتخاب همه</button>
+                                        <button class="btn btn-outline btn-sm" id="deselect-all-btn">لغو انتخاب</button>
+                                    </div>
+                                </div>
+                                <div class="preview-controls-right">
+                                    <div class="grid-layout-control">
+                                        <label for="grid-columns-select">چیدمان:</label>
+                                        <select id="grid-columns-select" class="form-control">
+                                            <option value="3" selected>سه‌ستونه</option>
+                                            <option value="2">دوستونه</option>
+                                            <option value="4">چهارستونه</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="preview-container">
+                                <div id="file-preview-grid" class="file-preview-grid"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Uploaded Designs Preview -->
+                        <div id="uploaded-designs-preview" class="uploaded-designs-preview" style="display: none;">
+                            <h4>طرح‌های بارگذاری شده:</h4>
+                            <div id="uploaded-designs-grid" class="uploaded-designs-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="app.closeUploadModal()">لغو</button>
+                <button type="button" class="btn btn-primary" id="apply-labels-btn">
+                    <i class="fas fa-check"></i> اعمال به موارد انتخاب‌شده
+                </button>
+                <button type="button" class="btn btn-success" id="finish-upload-btn">
+                    <i class="fas fa-check-circle"></i> ثبت و تکمیل بارگذاری
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Family Selection Modal -->
+    <dialog id="family-selection-modal" class="modal family-selection-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-users"></i> انتخاب خانواده</h3>
+                <button class="close-btn" onclick="app.closeFamilySelectionModal()" aria-label="بستن مودال">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="filter-row">
+                        <div class="search-box">
+                            <input type="text" id="family-search" placeholder="جستجو در خانواده‌ها...">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="filter-dropdowns">
+                            <select id="family-filter-type" class="filter-select">
+                                <option value="">همه انواع</option>
+                                <option value="گل">گل</option>
+                                <option value="کپ گل">کپ گل</option>
+                                <option value="بنک">بنک</option>
+                                <option value="ابزار">ابزار</option>
+                                <option value="تک">تک</option>
+                                <option value="درزی">درزی</option>
+                            </select>
+                            <select id="family-filter-status" class="filter-select">
+                                <option value="">همه وضعیت‌ها</option>
+                                <option value="new">جدید</option>
+                                <option value="labeled">برچسب‌گذاری شده</option>
+                                <option value="registered">ثبت شده</option>
+                                <option value="family-linked">متصل به خانواده</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Family Grid -->
+                <div id="family-selection-grid" class="family-selection-grid">
+                    <!-- Family cards will be displayed here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="app.closeFamilySelectionModal()">لغو</button>
+                <button type="button" class="btn btn-primary" id="select-family-btn" disabled>
+                    <i class="fas fa-check"></i> انتخاب خانواده
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Edit Designs Modal -->
+    <dialog id="edit-designs-modal" class="modal edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> ویرایش طرح‌ها</h3>
+                <button class="close-btn" onclick="app.closeEditModal()" aria-label="بستن مودال">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="edit-controls">
+                    <div class="selection-info">
+                        <span id="edit-selected-count">0 مورد انتخاب شده</span>
+                        <button class="btn btn-outline btn-sm" id="edit-select-all-btn">انتخاب همه</button>
+                        <button class="btn btn-outline btn-sm" id="edit-deselect-all-btn">لغو انتخاب</button>
+                    </div>
+                    
+                    <div class="edit-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>برچسب‌ها:</label>
+                                <div class="tag-selector" id="edit-tag-selector">
+                                    <label class="tag-option">
+                                        <input type="checkbox" value="دکوک یا سبزو">
+                                        <span>دکوک یا سبزو</span>
+                                    </label>
+                                    <label class="tag-option">
+                                        <input type="checkbox" value="پلیوار">
+                                        <span>پلیوار</span>
+                                    </label>
+                                    <label class="tag-option">
+                                        <input type="checkbox" value="بنارسی">
+                                        <span>بنارسی</span>
+                                    </label>
+                                    <label class="tag-option">
+                                        <input type="checkbox" value="آدینک">
+                                        <span>آدینک</span>
+                                    </label>
+                                    <label class="tag-option">
+                                        <input type="checkbox" value="مرچوک">
+                                        <span>مرچوک</span>
+                                    </label>
+                                    <label class="tag-option">
+                                        <input type="checkbox" value="باغ بهار">
+                                        <span>باغ بهار</span>
+                                    </label>
+                                    <label class="tag-option">
+                                        <input type="checkbox" value="کشوک">
+                                        <span>کشوک</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>نوع طرح:</label>
+                                <select id="edit-design-type" class="form-control">
+                                    <option value="">انتخاب کنید</option>
+                                    <option value="گل">گل</option>
+                                    <option value="کپ گل">کپ گل</option>
+                                    <option value="بنک">بنک</option>
+                                    <option value="ابزار">ابزار</option>
+                                    <option value="تک">تک</option>
+                                    <option value="درزی">درزی</option>
+                                </select>
+        </div>
+    </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group" id="edit-family-section">
+                                <label>خانواده:</label>
+                                <div class="family-options">
+                                    <label class="radio-option">
+                                        <input type="radio" name="edit-family-action" value="existing" id="edit-existing-family">
+                                        <span>انتخاب خانواده موجود</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="edit-family-action" value="none" id="edit-no-family">
+                                        <span>بدون خانواده</span>
+                                    </label>
+                                </div>
+                                <select id="edit-family-select" class="form-control" style="display: none;">
+                                    <option value="">انتخاب خانواده...</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Designs to Edit -->
+                <div id="edit-designs-grid" class="edit-designs-grid"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="app.closeEditModal()">لغو</button>
+                <button type="button" class="btn btn-primary" id="apply-edit-btn">
+                    <i class="fas fa-save"></i> اعمال تغییرات
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="database.js"></script>
+    <script src="sample-data.js"></script>
+    <script src="app.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                        console.log('Service Worker registered successfully:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        } else {
+            console.log('Service Worker not supported or not in HTTPS environment');
+        }
+    </script>
+</body>
+</html>

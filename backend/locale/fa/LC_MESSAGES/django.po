@@ -1,0 +1,220 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Pardach 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-01-01 12:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/authentication/models.py
+msgid "کاربر"
+msgstr "کاربر"
+
+msgid "کاربران"
+msgstr "کاربران"
+
+#: apps/authentication/serializers.py
+msgid "نام کاربری"
+msgstr "نام کاربری"
+
+msgid "رمز عبور"
+msgstr "رمز عبور"
+
+msgid "ایمیل"
+msgstr "ایمیل"
+
+msgid "نام"
+msgstr "نام"
+
+msgid "نام خانوادگی"
+msgstr "نام خانوادگی"
+
+#: apps/designs/models.py
+msgid "طراحی"
+msgstr "طراحی"
+
+msgid "طراحی‌ها"
+msgstr "طراحی‌ها"
+
+msgid "عنوان"
+msgstr "عنوان"
+
+msgid "توضیحات"
+msgstr "توضیحات"
+
+msgid "تاریخ ایجاد"
+msgstr "تاریخ ایجاد"
+
+msgid "تاریخ به‌روزرسانی"
+msgstr "تاریخ به‌روزرسانی"
+
+#: apps/workshop/models.py
+msgid "کارگاه"
+msgstr "کارگاه"
+
+msgid "کارگاه‌ها"
+msgstr "کارگاه‌ها"
+
+msgid "نام کارگاه"
+msgstr "نام کارگاه"
+
+msgid "آدرس"
+msgstr "آدرس"
+
+msgid "تلفن"
+msgstr "تلفن"
+
+#: apps/notifications/models.py
+msgid "اعلان"
+msgstr "اعلان"
+
+msgid "اعلان‌ها"
+msgstr "اعلان‌ها"
+
+msgid "پیام"
+msgstr "پیام"
+
+msgid "خوانده شده"
+msgstr "خوانده شده"
+
+#: apps/communication/models.py
+msgid "پیام"
+msgstr "پیام"
+
+msgid "پیام‌ها"
+msgstr "پیام‌ها"
+
+msgid "فرستنده"
+msgstr "فرستنده"
+
+msgid "گیرنده"
+msgstr "گیرنده"
+
+msgid "متن پیام"
+msgstr "متن پیام"
+
+# Common messages
+msgid "ذخیره"
+msgstr "ذخیره"
+
+msgid "لغو"
+msgstr "لغو"
+
+msgid "ویرایش"
+msgstr "ویرایش"
+
+msgid "حذف"
+msgstr "حذف"
+
+msgid "بله"
+msgstr "بله"
+
+msgid "خیر"
+msgstr "خیر"
+
+msgid "تأیید"
+msgstr "تأیید"
+
+msgid "خطا"
+msgstr "خطا"
+
+msgid "موفقیت"
+msgstr "موفقیت"
+
+msgid "هشدار"
+msgstr "هشدار"
+
+msgid "اطلاعات"
+msgstr "اطلاعات"
+
+# Date and time
+msgid "امروز"
+msgstr "امروز"
+
+msgid "دیروز"
+msgstr "دیروز"
+
+msgid "فردا"
+msgstr "فردا"
+
+msgid "هفته گذشته"
+msgstr "هفته گذشته"
+
+msgid "هفته آینده"
+msgstr "هفته آینده"
+
+msgid "ماه گذشته"
+msgstr "ماه گذشته"
+
+msgid "ماه آینده"
+msgstr "ماه آینده"
+
+# Persian months
+msgid "فروردین"
+msgstr "فروردین"
+
+msgid "اردیبهشت"
+msgstr "اردیبهشت"
+
+msgid "خرداد"
+msgstr "خرداد"
+
+msgid "تیر"
+msgstr "تیر"
+
+msgid "مرداد"
+msgstr "مرداد"
+
+msgid "شهریور"
+msgstr "شهریور"
+
+msgid "مهر"
+msgstr "مهر"
+
+msgid "آبان"
+msgstr "آبان"
+
+msgid "آذر"
+msgstr "آذر"
+
+msgid "دی"
+msgstr "دی"
+
+msgid "بهمن"
+msgstr "بهمن"
+
+msgid "اسفند"
+msgstr "اسفند"
+
+# Days of week
+msgid "شنبه"
+msgstr "شنبه"
+
+msgid "یکشنبه"
+msgstr "یکشنبه"
+
+msgid "دوشنبه"
+msgstr "دوشنبه"
+
+msgid "سه‌شنبه"
+msgstr "سه‌شنبه"
+
+msgid "چهارشنبه"
+msgstr "چهارشنبه"
+
+msgid "پنج‌شنبه"
+msgstr "پنج‌شنبه"
+
+msgid "جمعه"
+msgstr "جمعه"

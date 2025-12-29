@@ -1,0 +1,18 @@
+^C^CTerminate batch job (Y/N)? Terminate batch job (Y/N)? ^C
+
+> frontend@0.1.0 build
+> react-scripts build
+
+Creating an optimized production build...
+Failed to compile.
+
+TS2339: Property 'access' does not exist on type 'AxiosResponse<LoginResponse, any, {}>'.
+  [0m [90m 218 |[39m     mutationFn[33m:[39m authApi[33m.[39mlogin[33m,[39m
+   [90m 219 |[39m     onSuccess[33m:[39m (data) [33m=>[39m {
+  [31m[1m>[22m[39m[90m 220 |[39m       localStorage[33m.[39msetItem([32m'access_token'[39m[33m,[39m data[33m.[39maccess)[33m;[39m
+   [90m     |[39m                                                 [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 221 |[39m       localStorage[33m.[39msetItem([32m'refresh_token'[39m[33m,[39m data[33m.[39mrefresh)[33m;[39m
+   [90m 222 |[39m       dispatch({ type[33m:[39m [32m'AUTH_SUCCESS'[39m[33m,[39m payload[33m:[39m data[33m.[39muser })[33m;[39m
+   [90m 223 |[39m     }[33m,[39m[0m
+
+

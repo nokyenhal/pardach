@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست DOM Loading</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            min-height: 100vh;
+            direction: rtl !important;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+
+        .status-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        .connection-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: #10b981;
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .connection-badge.offline {
+            background: #ef4444;
+        }
+
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .test-section h3 {
+            color: #4a5568;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="text-center mb-4">
+            <i class="bi bi-check-circle-fill text-success me-2"></i>
+            تست DOM Loading و Connection Status
+        </h1>
+
+        <div id="test-results">
+            <div class="status-item">
+                <span class="status-icon">⏳</span>
+                <span>در حال بررسی DOM...</span>
+            </div>
+        </div>
+
+        <!-- Test Header with Connection Status -->
+        <header style="background: rgba(255, 255, 255, 0.95); border-radius: 15px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);">
+            <h1><i class="fas fa-shopping-cart"></i> سیستم مدیریت سفارشات</h1>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="btn btn-outline-secondary">
+                    <i class="fas fa-database"></i>
+                </button>
+                <button class="btn btn-outline-danger">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <div class="badge bg-success fs-6 px-3 py-2">
+                    <i class="fas fa-wifi me-1" id="connection-icon"></i>
+                    <span id="connection-status">آنلاین</span>
+                </div>
+            </div>
+        </header>
+
+        <script>
+            let testResults = [];
+            let testCount = 0;
+
+            function addStatus(message, status = 'info', icon = 'ℹ️') {
+                testCount++;
+                const resultsDiv = document.getElementById('test-results');
+                const statusItem = document.createElement('div');
+                statusItem.className = 'status-item';
+                statusItem.innerHTML = `
+                    <span class="status-icon">${icon}</span>
+                    <span>${message}</span>
+                `;
+                resultsDiv.appendChild(statusItem);
+                testResults.push({ message, status, icon });
+                console.log(`${icon} ${message}`);
+            }
+
+            function testDOMLoading() {
+                try {
+                    addStatus('شروع تست DOM Loading...', 'info', '🚀');
+
+                    // Test 1: Check if DOM is ready
+                    if (document.readyState === 'loading') {
+                        addStatus('DOM هنوز در حال لود است', 'warning', '⏳');
+                    } else {
+                        addStatus('DOM کامل لود شده', 'success', '✅');
+                    }
+
+                    // Test 2: Check connection elements exist
+                    const connectionIcon = document.getElementById('connection-icon');
+                    const connectionStatus = document.getElementById('connection-status');
+                    const badgeElement = document.querySelector('.badge');
+
+                    if (connectionIcon) {
+                        addStatus('عنصر connection-icon یافت شد', 'success', '✅');
+                    } else {
+                        addStatus('عنصر connection-icon یافت نشد', 'error', '❌');
+                    }
+
+                    if (connectionStatus) {
+                        addStatus('عنصر connection-status یافت شد', 'success', '✅');
+                    } else {
+                        addStatus('عنصر connection-status یافت نشد', 'error', '❌');
+                    }
+
+                    if (badgeElement) {
+                        addStatus('عنصر badge یافت شد', 'success', '✅');
+                    } else {
+                        addStatus('عنصر badge یافت نشد', 'error', '❌');
+                    }
+
+                    // Test 3: Test connection status update
+                    addStatus('تست بروزرسانی وضعیت اتصال...', 'info', '🔄');
+
+                    function updateConnectionStatus() {
+                        if (navigator.onLine) {
+                            if (connectionIcon) connectionIcon.className = 'fas fa-wifi me-1';
+                            if (connectionStatus) connectionStatus.textContent = 'آنلاین';
+                            if (badgeElement) badgeElement.className = 'badge bg-success fs-6 px-3 py-2';
+                            addStatus('وضعیت اتصال: آنلاین', 'success', '📶');
+                        } else {
+                            if (connectionIcon) connectionIcon.className = 'fas fa-wifi-slash me-1';
+                            if (connectionStatus) connectionStatus.textContent = 'آفلاین';
+                            if (badgeElement) badgeElement.className = 'badge bg-danger fs-6 px-3 py-2';
+                            addStatus('وضعیت اتصال: آفلاین', 'warning', '📶');
+                        }
+                    }
+
+                    // Test online/offline events
+                    window.addEventListener('online', () => {
+                        addStatus('رویداد online دریافت شد', 'success', '📶');
+                        updateConnectionStatus();
+                    });
+
+                    window.addEventListener('offline', () => {
+                        addStatus('رویداد offline دریافت شد', 'warning', '📶');
+                        updateConnectionStatus();
+                    });
+
+                    // Initial status check
+                    updateConnectionStatus();
+
+                    // Test 4: Check timing
+                    setTimeout(() => {
+                        addStatus('تست زمان‌بندی: 1 ثانیه بعد', 'success', '⏰');
+                    }, 1000);
+
+                    setTimeout(() => {
+                        addStatus('تست زمان‌بندی: 2 ثانیه بعد', 'success', '⏰');
+                    }, 2000);
+
+                    // Test 5: Test error handling
+                    try {
+                        const nullElement = document.getElementById('non-existent-element');
+                        if (nullElement && nullElement.classList) {
+                            addStatus('این نباید نمایش داده شود', 'error', '❌');
+                        } else {
+                            addStatus('Error handling صحیح کار می‌کند', 'success', '✅');
+                        }
+                    } catch (error) {
+                        addStatus(`خطای غیرمنتظره: ${error.message}`, 'error', '❌');
+                    }
+
+                    // Final summary
+                    setTimeout(() => {
+                        const errors = testResults.filter(r => r.status === 'error').length;
+                        const warnings = testResults.filter(r => r.status === 'warning').length;
+                        const successes = testResults.filter(r => r.status === 'success').length;
+
+                        const summary = document.createElement('div');
+                        summary.className = 'test-section';
+                        summary.innerHTML = `
+                            <h3>📊 خلاصه نتایج تست DOM Loading</h3>
+                            <div class="row text-center mt-3">
+                                <div class="col-md-4">
+                                    <div class="text-success">
+                                        <h4>${successes}</h4>
+                                        <small>موفق</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-warning">
+                                        <h4>${warnings}</h4>
+                                        <small>هشدار</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-danger">
+                                        <h4>${errors}</h4>
+                                        <small>خطا</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="mt-3">
+                                <strong>وضعیت اتصال فعلی:</strong>
+                                <span class="connection-badge ${navigator.onLine ? '' : 'offline'}">
+                                    <i class="fas fa-${navigator.onLine ? 'wifi' : 'wifi-slash'}"></i>
+                                    ${navigator.onLine ? 'آنلاین' : 'آفلاین'}
+                                </span>
+                            </p>
+                        `;
+
+                        if (errors === 0) {
+                            summary.innerHTML += `
+                                <div class="alert alert-success mt-3">
+                                    <h5 class="alert-heading">🎉 همه چیز عالی است!</h5>
+                                    <p class="mb-0">DOM Loading و Connection Status به درستی کار می‌کنند.</p>
+                                </div>
+                            `;
+                        }
+
+                        document.getElementById('test-results').appendChild(summary);
+                    }, 3000);
+
+                } catch (error) {
+                    addStatus(`خطای کلی: ${error.message}`, 'error', '❌');
+                    console.error('Test error:', error);
+                }
+            }
+
+            // Run tests when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', testDOMLoading);
+            } else {
+                testDOMLoading();
+            }
+        </script>
+    </div>
+</body>
+</html>

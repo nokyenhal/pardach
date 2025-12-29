@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست نهایی سینتکس</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            direction: rtl;
+            margin: 0;
+            padding: 20px;
+        }
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .success {
+            color: #10b981;
+            font-weight: bold;
+        }
+        .error {
+            color: #ef4444;
+            font-weight: bold;
+        }
+        .loading {
+            color: #f59e0b;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>تست نهایی سینتکس JavaScript</h1>
+        <div id="result" class="loading">در حال بررسی...</div>
+
+        <script>
+            let testResults = [];
+            let testCount = 0;
+
+            function runTest(testName, testFunction) {
+                testCount++;
+                try {
+                    testFunction();
+                    testResults.push(`✅ ${testName}: موفق`);
+                } catch (error) {
+                    testResults.push(`❌ ${testName}: ${error.message}`);
+                }
+            }
+
+            // Test 1: Basic syntax
+            runTest('سینتکس پایه', () => {
+                const x = 5;
+                const y = 10;
+                const result = x + y;
+                if (result !== 15) throw new Error('محاسبه اشتباه');
+            });
+
+            // Test 2: Class syntax
+            runTest('سینتکس کلاس', () => {
+                class TestClass {
+                    constructor() {
+                        this.value = 42;
+                    }
+                    getValue() {
+                        return this.value;
+                    }
+                }
+                const instance = new TestClass();
+                if (instance.getValue() !== 42) throw new Error('کلاس کار نمی‌کند');
+            });
+
+            // Test 3: Array methods
+            runTest('متدهای آرایه', () => {
+                const arr = [1, 2, 3, 4, 5];
+                const filtered = arr.filter(x => x > 3);
+                const mapped = filtered.map(x => x * 2);
+                const reduced = mapped.reduce((a, b) => a + b, 0);
+
+                if (reduced !== 18) throw new Error('متدهای آرایه کار نمی‌کنند');
+            });
+
+            // Test 4: Template literals
+            runTest('Template literals', () => {
+                const name = 'دنیا';
+                const greeting = `سلام ${name}!`;
+                if (greeting !== 'سلام دنیا!') throw new Error('Template literals کار نمی‌کنند');
+            });
+
+            // Test 5: Arrow functions
+            runTest('Arrow functions', () => {
+                const add = (a, b) => a + b;
+                const multiply = (a, b) => {
+                    return a * b;
+                };
+
+                if (add(3, 4) !== 7) throw new Error('Arrow function ساده کار نمی‌کند');
+                if (multiply(3, 4) !== 12) throw new Error('Arrow function پیچیده کار نمی‌کند');
+            });
+
+            // Test 6: Async/await syntax
+            runTest('Async/await', async () => {
+                const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+                const start = Date.now();
+                await delay(10);
+                const end = Date.now();
+
+                if (end - start < 5) throw new Error('Async/await کار نمی‌کند');
+            });
+
+            // Test 7: Destructuring
+            runTest('Destructuring', () => {
+                const obj = { a: 1, b: 2, c: 3 };
+                const { a, b } = obj;
+                const arr = [1, 2, 3, 4];
+                const [first, second] = arr;
+
+                if (a !== 1 || b !== 2) throw new Error('Object destructuring کار نمی‌کند');
+                if (first !== 1 || second !== 2) throw new Error('Array destructuring کار نمی‌کند');
+            });
+
+            // Test 8: ClassList methods
+            runTest('ClassList methods', () => {
+                const div = document.createElement('div');
+                div.classList.add('test1', 'test2', 'test3');
+                div.classList.remove('test2');
+                div.classList.toggle('test4');
+
+                if (!div.classList.contains('test1')) throw new Error('add کار نمی‌کند');
+                if (div.classList.contains('test2')) throw new Error('remove کار نمی‌کند');
+                if (!div.classList.contains('test4')) throw new Error('toggle کار نمی‌کند');
+            });
+
+            // Display results
+            setTimeout(() => {
+                const hasErrors = testResults.some(result => result.startsWith('❌'));
+
+                let html = `
+                    <h2 class="${hasErrors ? 'error' : 'success'}">
+                        ${hasErrors ? '❌ برخی تست‌ها شکست خوردند' : '✅ همه تست‌ها موفق بودند'}
+                    </h2>
+                    <p><strong>تعداد تست‌ها:</strong> ${testCount}</p>
+                    <p><strong>تست‌های موفق:</strong> ${testResults.filter(r => r.startsWith('✅')).length}</p>
+                    <p><strong>تست‌های شکست خورده:</strong> ${testResults.filter(r => r.startsWith('❌')).length}</p>
+                    <ul>
+                        ${testResults.map(result => `<li>${result}</li>`).join('')}
+                    </ul>
+                `;
+
+                if (!hasErrors) {
+                    html += `
+                        <div style="background: #d1fae5; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                            <h3 style="color: #065f46; margin: 0;">🎉 همه چیز عالی است!</h3>
+                            <p style="color: #047857; margin: 0.5rem 0 0 0;">
+                                سینتکس JavaScript کاملاً صحیح است و هیچ خطایی وجود ندارد.
+                            </p>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('result').innerHTML = html;
+            }, 100);
+        </script>
+    </div>
+</body>
+</html>

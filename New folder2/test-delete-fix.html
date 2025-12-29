@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست حذف اندازه‌ها</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>تست حذف اندازه‌ها</h1>
+        
+        <div class="test-section">
+            <h2>تب اندازه‌ها</h2>
+            <div id="sizes" class="tab-panel active">
+                <div class="section-header">
+                    <h3>مدیریت اندازه‌ها</h3>
+                    <button class="btn btn-primary" id="add-size-btn">
+                        <i class="fas fa-plus"></i> افزودن اندازه جدید
+                    </button>
+                </div>
+
+                <form id="sizes-form" class="form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="size-name">نام اندازه:</label>
+                            <input type="text" id="size-name" name="sizeName" placeholder="مثال: اندازه M">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dress-length">طول لباس (سانتی‌متر):</label>
+                            <input type="number" id="dress-length" name="dressLength" step="0.1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="dress-width">عرض لباس (سانتی‌متر):</label>
+                            <input type="number" id="dress-width" name="dressWidth" step="0.1" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pendulum-length">طول پندول (سانتی‌متر):</label>
+                            <input type="number" id="pendulum-length" name="pendulumLength" step="0.1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="pendulum-width">عرض پندول (سانتی‌متر):</label>
+                            <input type="number" id="pendulum-width" name="pendulumWidth" step="0.1" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sleeve-size">اندازه آستین (سانتی‌متر):</label>
+                            <input type="number" id="sleeve-size" name="sleeveSize" step="0.1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="panel-size">اندازه پانچک (سانتی‌متر):</label>
+                            <input type="number" id="panel-size" name="panelSize" step="0.1" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="collar-width">عرض یقه (سانتی‌متر):</label>
+                            <input type="number" id="collar-width" name="collarWidth" step="0.1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="collar-length">طول یقه (سانتی‌متر):</label>
+                            <input type="number" id="collar-length" name="collarLength" step="0.1" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="skirt-distance">فاصله دامن از پایین لباس (سانتی‌متر):</label>
+                            <input type="number" id="skirt-distance" name="skirtDistance" step="0.1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="pendulum-cuff-distance">فاصله پندول از رکب (سانتی‌متر):</label>
+                            <input type="number" id="pendulum-cuff-distance" name="pendulumCuffDistance" step="0.1" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fabric-side-distance">فاصله جانبی پارچه (سانتی‌متر):</label>
+                            <input type="number" id="fabric-side-distance" name="fabricSideDistance" step="0.1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="fabric-top-distance">فاصله از بالا پارچه (سانتی‌متر):</label>
+                            <input type="number" id="fabric-top-distance" name="fabricTopDistance" step="0.1" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="size-notes">توضیحات:</label>
+                        <textarea id="size-notes" name="sizeNotes" rows="3" placeholder="توضیحات اضافی در مورد این اندازه"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> ذخیره اندازه
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="clear-sizes-btn">
+                            <i class="fas fa-trash"></i> پاک کردن همه
+                        </button>
+                    </div>
+                </form>
+
+                <div class="saved-sizes">
+                    <h3>اندازه‌های ذخیره شده</h3>
+                    <div id="saved-sizes-container" class="sizes-grid">
+                        <!-- اندازه‌های ذخیره شده اینجا نمایش داده می‌شوند -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="database.js"></script>
+    <script src="app.js"></script>
+    
+    <script>
+        // Test delete functionality
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('Testing delete functionality...');
+            
+            // Wait for app to initialize
+            setTimeout(async () => {
+                // Add a test size
+                const testSize = {
+                    name: 'تست حذف',
+                    dressLength: 100,
+                    dressWidth: 50,
+                    pendulumLength: 20,
+                    pendulumWidth: 15,
+                    sleeveSize: 60,
+                    panelSize: 30,
+                    collarWidth: 40,
+                    collarLength: 5,
+                    skirtDistance: 10,
+                    pendulumCuffDistance: 5,
+                    fabricSideDistance: 2,
+                    fabricTopDistance: 3,
+                    notes: 'اندازه تست برای حذف',
+                    createdAt: new Date().toISOString()
+                };
+                
+                try {
+                    const sizeId = await dbManager.saveSize(testSize);
+                    console.log('Test size created with ID:', sizeId);
+                    
+                    // Load sizes to show the test size
+                    await app.loadSavedSizes();
+                    
+                    // Test delete after 2 seconds
+                    setTimeout(async () => {
+                        console.log('Testing delete of size ID:', sizeId);
+                        await app.deleteSize(sizeId);
+                    }, 2000);
+                    
+                } catch (error) {
+                    console.error('Error in test:', error);
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

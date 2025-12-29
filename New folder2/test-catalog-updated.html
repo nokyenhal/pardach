@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست کاتالوگ بروزرسانی شده</title>
+
+    <!-- Font Awesome - Local -->
+    <link href="assets/css/all.min.css" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 - Local -->
+    <link href="bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            min-height: 100vh;
+            direction: rtl !important;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 1400px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-btn {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            margin: 0.5rem;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Filter Section - Compact Row Layout */
+        .filter-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Grid Density Controls */
+        .grid-density-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .control-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #374151;
+            white-space: nowrap;
+        }
+
+        .density-buttons {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .density-btn {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #d1d5db;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            min-width: 32px;
+            transition: all 0.2s ease;
+            color: #374151;
+        }
+
+        .density-btn:hover {
+            background: #f3f4f6;
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .density-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            box-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Search Box - Compact */
+        .search-box {
+            position: relative;
+            min-width: 250px;
+            flex: 1;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 0.8rem;
+        }
+
+        /* Filter Dropdowns - Compact */
+        .filter-dropdowns {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 120px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Stats Display */
+        .catalog-stats {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            margin-left: auto;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            min-width: 50px;
+        }
+
+        .stat-value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #667eea;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+            text-align: center;
+        }
+
+        /* Catalog Grid View */
+        .catalog-grid-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        /* Grid Density Classes */
+        .catalog-grid-view.density-2 { grid-template-columns: repeat(2, 1fr); }
+        .catalog-grid-view.density-3 { grid-template-columns: repeat(3, 1fr); }
+        .catalog-grid-view.density-4 { grid-template-columns: repeat(4, 1fr); }
+        .catalog-grid-view.density-6 { grid-template-columns: repeat(6, 1fr); }
+        .catalog-grid-view.density-8 { grid-template-columns: repeat(8, 1fr); }
+
+        /* Design Cards - Updated */
+        .design-card {
+            position: relative;
+            background: white;
+            border-radius: 16px;
+            padding: 1.25rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            margin: 0.5rem;
+            width: 100%;
+            max-width: 280px;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid #e5e7eb;
+            overflow: hidden;
+        }
+
+        .design-card:hover {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            border-color: #667eea;
+            background: linear-gradient(135deg, #fafbff 0%, #f0f2ff 100%);
+        }
+
+        .design-card.selected {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Design Card Preview - Updated */
+        .design-card-preview {
+            width: 100%;
+            height: 180px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            position: relative;
+        }
+
+        .design-card-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .design-card:hover .design-card-preview img {
+            transform: scale(1.1);
+        }
+
+        /* Design Card Info - Updated */
+        .design-card-info {
+            text-align: center;
+            width: 100%;
+            padding: 0 0.25rem;
+            flex-shrink: 0;
+        }
+
+        .design-card-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #374151;
+            margin: 0 0 0.25rem 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .design-card-code {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+
+        .design-card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .tag {
+            padding: 0.125rem 0.375rem;
+            background: #e5e7eb;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            color: #374151;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .filter-dropdowns {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .catalog-stats {
+                margin-left: 0;
+                justify-content: center;
+            }
+
+            .catalog-grid-view {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                padding: 0.75rem;
+                gap: 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .density-buttons {
+                flex-wrap: wrap;
+            }
+
+            .density-btn {
+                flex: 1;
+                min-width: 40px;
+            }
+
+            .catalog-grid-view {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                padding: 0.5rem;
+                gap: 0.5rem;
+            }
+
+            .design-card {
+                min-height: 240px;
+                padding: 1rem;
+            }
+
+            .design-card-preview {
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="text-center mb-4">
+            <i class="fas fa-book text-primary me-2"></i>
+            تست کاتالوگ بروزرسانی شده
+        </h1>
+
+        <div class="text-center mb-4">
+            <p class="text-muted">این تست، کاتالوگ طرح‌ها با layout جدید، کنترل‌های grid و آمار نمایش را نشان می‌دهد.</p>
+        </div>
+
+        <div class="text-center">
+            <button class="demo-btn" onclick="initializeDemo()">
+                <i class="fas fa-play"></i>
+                شروع دمو
+            </button>
+            <button class="demo-btn" onclick="toggleViewMode()">
+                <i class="fas fa-th"></i>
+                تغییر نمای نمایش
+            </button>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle me-2"></i>ویژگی‌های جدید:</h5>
+                    <ul class="mb-0">
+                        <li>کنترل تراکم grid (2-8 ستون)</li>
+                        <li>کارت‌های طرح منظم و مرکزچین</li>
+                        <li>تصاویر بزرگ‌تر و واضح‌تر</li>
+                        <li>فیلترها به صورت ردیف مرتب</li>
+                        <li>آمار زنده نمایش</li>
+                        <li>Responsive کامل</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert alert-success">
+                    <h5><i class="fas fa-check-circle me-2"></i>بهبودها:</h5>
+                    <ul class="mb-0">
+                        <li>طرح‌ها در مرکز کارت‌ها نمایش داده می‌شوند</li>
+                        <li>کارت‌ها ارتفاع و عرض یکسانی دارند</li>
+                        <li>Hover effects جذاب</li>
+                        <li>فضای بهتر برای متن و برچسب‌ها</li>
+                        <li>پاسخگویی سریع به تغییرات</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section - Compact Row Layout -->
+        <div class="filter-section">
+            <div class="filter-row">
+                <!-- Grid Density Controls -->
+                <div class="grid-density-controls">
+                    <label class="control-label">چینش:</label>
+                    <div class="density-buttons">
+                        <button class="density-btn" onclick="setGridDensity(2)" title="2 ستون">۲</button>
+                        <button class="density-btn" onclick="setGridDensity(3)" title="3 ستون">۳</button>
+                        <button class="density-btn active" onclick="setGridDensity(4)" title="4 ستون">۴</button>
+                        <button class="density-btn" onclick="setGridDensity(6)" title="6 ستون">۶</button>
+                        <button class="density-btn" onclick="setGridDensity(8)" title="8 ستون">۸</button>
+                    </div>
+                </div>
+
+                <!-- Search Box -->
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="جستجو در طرح‌ها..." onkeyup="filterDesigns()">
+                    <i class="fas fa-search"></i>
+                </div>
+
+                <!-- Filter Dropdowns - Compact -->
+                <div class="filter-dropdowns">
+                    <select id="type-filter" class="filter-select" onchange="filterDesigns()">
+                        <option value="">همه انواع</option>
+                        <option value="گل">گل</option>
+                        <option value="کپ گل">کپ گل</option>
+                        <option value="بنک">بنک</option>
+                        <option value="ابزار">ابزار</option>
+                        <option value="تک">تک</option>
+                        <option value="درزی">درزی</option>
+                    </select>
+
+                    <select id="status-filter" class="filter-select" onchange="filterDesigns()">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="new">جدید</option>
+                        <option value="labeled">برچسب‌گذاری شده</option>
+                        <option value="registered">ثبت شده</option>
+                        <option value="family-linked">متصل به خانواده</option>
+                    </select>
+
+                    <select id="sort-filter" class="filter-select" onchange="sortDesigns()">
+                        <option value="newest">جدیدترین</option>
+                        <option value="oldest">قدیمی‌ترین</option>
+                        <option value="name">نام فایل</option>
+                        <option value="code">کد</option>
+                    </select>
+                </div>
+
+                <!-- Stats Display -->
+                <div class="catalog-stats">
+                    <div class="stat-item">
+                        <span class="stat-value" id="total-count">24</span>
+                        <span class="stat-label">کل</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="visible-count">24</span>
+                        <span class="stat-label">نمایش</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="selected-count">0</span>
+                        <span class="stat-label">انتخاب</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Catalog Grid View -->
+        <div id="catalog-grid" class="catalog-grid-view density-4">
+            <!-- Design cards will be generated by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        let currentDesigns = [];
+        let selectedDesigns = new Set();
+        let currentGridDensity = 4;
+        let currentViewMode = 'grid';
+
+        // Sample designs data
+        const sampleDesigns = [
+            { id: 1, name: 'طرح گل رز', code: 'g001', type: 'گل', status: 'registered', tags: ['رز', 'قرمز'], image: '🌹' },
+            { id: 2, name: 'طرح کپ گل', code: 'k001', type: 'کپ گل', status: 'new', tags: ['کپ', 'گل'], image: '🌸' },
+            { id: 3, name: 'طرح بنک ساده', code: 'b001', type: 'بنک', status: 'labeled', tags: ['بنک', 'ساده'], image: '🏺' },
+            { id: 4, name: 'طرح ابزار', code: 'a001', type: 'ابزار', status: 'family-linked', tags: ['ابزار', 'فلزی'], image: '🔧' },
+            { id: 5, name: 'طرح تک گل', code: 't001', type: 'تک', status: 'registered', tags: ['تک', 'گل'], image: '🌻' },
+            { id: 6, name: 'طرح درزی', code: 'd001', type: 'درزی', status: 'new', tags: ['درزی', 'نخی'], image: '🧵' },
+            { id: 7, name: 'طرح گل لاله', code: 'g002', type: 'گل', status: 'labeled', tags: ['لاله', 'زرد'], image: '🌷' },
+            { id: 8, name: 'طرح کپ گل رز', code: 'k002', type: 'کپ گل', status: 'registered', tags: ['کپ', 'رز'], image: '🌹' },
+            { id: 9, name: 'طرح بنک تزئینی', code: 'b002', type: 'بنک', status: 'family-linked', tags: ['بنک', 'تزئینی'], image: '🏺' },
+            { id: 10, name: 'طرح ابزار برقی', code: 'a002', type: 'ابزار', status: 'new', tags: ['ابزار', 'برقی'], image: '⚡' },
+            { id: 11, name: 'طرح تک رز', code: 't002', type: 'تک', status: 'labeled', tags: ['تک', 'رز'], image: '🌹' },
+            { id: 12, name: 'طرح درزی گلدوزی', code: 'd002', type: 'درزی', status: 'registered', tags: ['درزی', 'گلدوزی'], image: '✨' },
+            { id: 13, name: 'طرح گل آفتابگردان', code: 'g003', type: 'گل', status: 'new', tags: ['آفتابگردان', 'زرد'], image: '🌻' },
+            { id: 14, name: 'طرح کپ گل لیلی', code: 'k003', type: 'کپ گل', status: 'labeled', tags: ['کپ', 'لیلی'], image: '🌺' },
+            { id: 15, name: 'طرح بنک هنری', code: 'b003', type: 'بنک', status: 'family-linked', tags: ['بنک', 'هنری'], image: '🎨' },
+            { id: 16, name: 'طرح ابزار باغبانی', code: 'a003', type: 'ابزار', status: 'registered', tags: ['ابزار', 'باغبانی'], image: '🌱' },
+            { id: 17, name: 'طرح تک سنبل', code: 't003', type: 'تک', status: 'new', tags: ['تک', 'سنبل'], image: '🌼' },
+            { id: 18, name: 'طرح درزی پارچه', code: 'd003', type: 'درزی', status: 'labeled', tags: ['درزی', 'پارچه'], image: '🧵' },
+            { id: 19, name: 'طرح گل نرگس', code: 'g004', type: 'گل', status: 'registered', tags: ['نرگس', 'سفید'], image: '🌷' },
+            { id: 20, name: 'طرح کپ گل ارکیده', code: 'k004', type: 'کپ گل', status: 'family-linked', tags: ['کپ', 'ارکیده'], image: '🪻' },
+            { id: 21, name: 'طرح بنک مدرن', code: 'b004', type: 'بنک', status: 'new', tags: ['بنک', 'مدرن'], image: '🏺' },
+            { id: 22, name: 'طرح ابزار چوبی', code: 'a004', type: 'ابزار', status: 'labeled', tags: ['ابزار', 'چوبی'], image: '🪵' },
+            { id: 23, name: 'طرح تک مینا', code: 't004', type: 'تک', status: 'registered', tags: ['تک', 'مینا'], image: '💐' },
+            { id: 24, name: 'طرح درزی بافت', code: 'd004', type: 'درزی', status: 'family-linked', tags: ['درزی', 'بافت'], image: '🧶' }
+        ];
+
+        function initializeDemo() {
+            currentDesigns = [...sampleDesigns];
+            renderDesigns(currentDesigns);
+            updateStats();
+            console.log('Demo initialized with', currentDesigns.length, 'designs');
+        }
+
+        function setGridDensity(density) {
+            currentGridDensity = density;
+
+            // Update grid view
+            const gridView = document.getElementById('catalog-grid');
+            if (gridView) {
+                // Remove all density classes
+                gridView.classList.remove('density-2', 'density-3', 'density-4', 'density-6', 'density-8');
+
+                // Add new density class
+                gridView.classList.add(`density-${density}`);
+
+                // Update density buttons
+                document.querySelectorAll('.density-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+
+                const activeBtn = document.querySelector(`.density-btn[onclick*="setGridDensity(${density})"]`);
+                if (activeBtn) {
+                    activeBtn.classList.add('active');
+                }
+
+                console.log(`Grid density changed to ${density} columns`);
+            }
+        }
+
+        function toggleViewMode() {
+            currentViewMode = currentViewMode === 'grid' ? 'list' : 'grid';
+            renderDesigns(currentDesigns);
+
+            // Update button text
+            const btn = document.querySelector('.demo-btn[onclick*="toggleViewMode"]');
+            if (btn) {
+                const icon = btn.querySelector('i');
+                if (currentViewMode === 'grid') {
+                    icon.className = 'fas fa-th';
+                } else {
+                    icon.className = 'fas fa-list';
+                }
+            }
+        }
+
+        function renderDesigns(designs) {
+            const container = document.getElementById('catalog-grid');
+            if (!container) return;
+
+            if (currentViewMode === 'grid') {
+                container.innerHTML = designs.map(design => createDesignCard(design)).join('');
+            } else {
+                container.innerHTML = designs.map(design => createDesignListItem(design)).join('');
+            }
+
+            updateStats();
+        }
+
+        function createDesignCard(design) {
+            const isSelected = selectedDesigns.has(design.id);
+            const statusClass = getStatusClass(design.status);
+            const statusText = getStatusText(design.status);
+
+            return `
+                <div class="design-card ${isSelected ? 'selected' : ''}" onclick="toggleSelection(${design.id})">
+                    <div class="design-card-preview">
+                        <div style="font-size: 3rem; color: #667eea;">${design.image}</div>
+                    </div>
+                    <div class="design-card-info">
+                        <h5 class="design-card-name">${design.name}</h5>
+                        <p class="design-card-code">${design.code}</p>
+                        <div class="design-card-tags">
+                            ${design.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        <small class="text-muted">${statusText}</small>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createDesignListItem(design) {
+            const isSelected = selectedDesigns.has(design.id);
+            const statusClass = getStatusClass(design.status);
+            const statusText = getStatusText(design.status);
+
+            return `
+                <div class="design-card ${isSelected ? 'selected' : ''}" onclick="toggleSelection(${design.id})" style="flex-direction: row; min-height: auto; padding: 1rem;">
+                    <div class="design-card-preview" style="width: 80px; height: 80px; margin-bottom: 0; margin-left: 1rem;">
+                        <div style="font-size: 2rem; color: #667eea;">${design.image}</div>
+                    </div>
+                    <div class="design-card-info" style="flex: 1; text-align: right;">
+                        <h5 class="design-card-name">${design.name}</h5>
+                        <p class="design-card-code">${design.code}</p>
+                        <div class="design-card-tags">
+                            ${design.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        <small class="text-muted">${statusText}</small>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 'new': return 'text-primary';
+                case 'labeled': return 'text-info';
+                case 'registered': return 'text-success';
+                case 'family-linked': return 'text-warning';
+                default: return 'text-muted';
+            }
+        }
+
+        function getStatusText(status) {
+            switch (status) {
+                case 'new': return 'جدید';
+                case 'labeled': return 'برچسب‌گذاری شده';
+                case 'registered': return 'ثبت شده';
+                case 'family-linked': return 'متصل به خانواده';
+                default: return 'نامشخص';
+            }
+        }
+
+        function toggleSelection(designId) {
+            if (selectedDesigns.has(designId)) {
+                selectedDesigns.delete(designId);
+            } else {
+                selectedDesigns.add(designId);
+            }
+
+            // Update card selection state
+            const cards = document.querySelectorAll('.design-card');
+            cards.forEach((card, index) => {
+                const design = currentDesigns[index];
+                if (design) {
+                    if (selectedDesigns.has(design.id)) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                }
+            });
+
+            updateStats();
+        }
+
+        function filterDesigns() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const typeFilter = document.getElementById('type-filter').value;
+            const statusFilter = document.getElementById('status-filter').value;
+
+            let filtered = sampleDesigns.filter(design => {
+                const matchesSearch = design.name.toLowerCase().includes(searchTerm) ||
+                                    design.code.toLowerCase().includes(searchTerm) ||
+                                    design.tags.some(tag => tag.toLowerCase().includes(searchTerm));
+
+                const matchesType = !typeFilter || design.type === typeFilter;
+                const matchesStatus = !statusFilter || design.status === statusFilter;
+
+                return matchesSearch && matchesType && matchesStatus;
+            });
+
+            currentDesigns = filtered;
+            renderDesigns(filtered);
+        }
+
+        function sortDesigns() {
+            const sortBy = document.getElementById('sort-filter').value;
+
+            currentDesigns.sort((a, b) => {
+                switch (sortBy) {
+                    case 'newest':
+                        return b.id - a.id;
+                    case 'oldest':
+                        return a.id - b.id;
+                    case 'name':
+                        return a.name.localeCompare(b.name);
+                    case 'code':
+                        return a.code.localeCompare(b.code);
+                    default:
+                        return 0;
+                }
+            });
+
+            renderDesigns(currentDesigns);
+        }
+
+        function updateStats() {
+            const totalElement = document.getElementById('total-count');
+            const visibleElement = document.getElementById('visible-count');
+            const selectedElement = document.getElementById('selected-count');
+
+            if (totalElement) {
+                totalElement.textContent = sampleDesigns.length;
+            }
+
+            if (visibleElement) {
+                visibleElement.textContent = currentDesigns.length;
+            }
+
+            if (selectedElement) {
+                selectedElement.textContent = selectedDesigns.size;
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDemo();
+
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'f') {
+                    e.preventDefault();
+                    document.getElementById('search-input').focus();
+                }
+            });
+
+            // Add smooth scrolling
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+
+        // Auto-update search on input
+        let searchTimeout;
+        document.getElementById('search-input').addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(filterDesigns, 300);
+        });
+    </script>
+</body>
+</html>

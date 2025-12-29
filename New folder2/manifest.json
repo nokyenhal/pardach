@@ -1,0 +1,25 @@
+{
+  "name": "سیستم مدیریت سفارشات",
+  "short_name": "مدیریت سفارشات",
+  "description": "نرم‌افزار آفلاین برای مدیریت سفارشات",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#667eea",
+  "theme_color": "#667eea",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiM2NjdlZWEiLz4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIj4KPHBhdGggZD0iTTcgNEgxN0MxOC4xIDQgMTkgNC45IDE5IDZWMThDMTkgMTkuMSAxOC4xIDIwIDE3IDIwSDdDNS45IDIwIDUgMTkuMSA1IDE4VjZDNiA0LjkgNi45IDQgNyA0WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTkgOEgxNVYxMEg5VjhaIiBmaWxsPSIjNjY3ZWVhIi8+CjxwYXRoIGQ9Ik05IDEySDE1VjE0SDlWMTJaIiBmaWxsPSIjNjY3ZWVhIi8+CjxwYXRoIGQ9Ik05IDE2SDEzVjE4SDlWMTZaIiBmaWxsPSIjNjY3ZWVhIi8+Cjwvc3ZnPgo8L3N2Zz4K",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iNjQiIGZpbGw9IiM2NjdlZWEiLz4KPHN2ZyB4PSIxMjgiIHk9IjEyOCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik03IDRIMTdDMTguMSA0IDE5IDQuOSAxOSA2VjE4QzE5IDE5LjEgMTguMSAyMCAxNyAyMEg3QzUuOSAyMCA1IDE5LjEgNSAxOFY2QzYgNC45IDYuOSA0IDcgNFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik05IDhIMTVWMTBIOVY4WiIgZmlsbD0iIzY2N2VlYSIvPgo8cGF0aCBkPSJNOSAxMkgxNVYxNEg5VjEyWiIgZmlsbD0iIzY2N2VlYSIvPgo8cGF0aCBkPSJNOSAxNkgxM1YxOEg5VjE2WiIgZmlsbD0iIzY2N2VlYSIvPgo8L3N2Zz4KPC9zdmc+Cg==",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["business", "productivity"],
+  "lang": "fa",
+  "dir": "rtl"
+}

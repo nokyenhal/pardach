@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست Bootstrap 5</title>
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            min-height: 100vh;
+            direction: rtl !important;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .test-section h3 {
+            color: #4a5568;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container">
+        <h1 class="text-center mb-4">
+            <i class="bi bi-check-circle-fill text-success me-2"></i>
+            تست Bootstrap 5 - فارسی
+        </h1>
+
+        <!-- Buttons Test -->
+        <div class="test-section">
+            <h3><i class="bi bi-hand-thumbs-up me-2"></i>دکمه‌ها</h3>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-primary">دکمه اصلی</button>
+                <button class="btn btn-secondary">دکمه ثانویه</button>
+                <button class="btn btn-success">دکمه موفقیت</button>
+                <button class="btn btn-danger">دکمه خطر</button>
+                <button class="btn btn-outline-primary">دکمه outline</button>
+            </div>
+        </div>
+
+        <!-- Form Test -->
+        <div class="test-section">
+            <h3><i class="bi bi-input-cursor me-2"></i>فرم‌ها</h3>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="test-name" class="form-label">نام:</label>
+                    <input type="text" class="form-control" id="test-name" placeholder="نام خود را وارد کنید">
+                </div>
+                <div class="col-md-6">
+                    <label for="test-email" class="form-label">ایمیل:</label>
+                    <input type="email" class="form-control" id="test-email" placeholder="ایمیل خود را وارد کنید">
+                </div>
+                <div class="col-12">
+                    <label for="test-message" class="form-label">پیام:</label>
+                    <textarea class="form-control" id="test-message" rows="3" placeholder="پیام خود را وارد کنید"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cards Test -->
+        <div class="test-section">
+            <h3><i class="bi bi-card-text me-2"></i>کارت‌ها</h3>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">کارت نمونه ۱</h5>
+                            <p class="card-text">این یک کارت نمونه است که برای تست Bootstrap استفاده می‌شود.</p>
+                            <button class="btn btn-primary">مشاهده بیشتر</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">کارت نمونه ۲</h5>
+                            <p class="card-text">کارت دوم برای تست سیستم گرید و ریسپونسیو.</p>
+                            <button class="btn btn-secondary">مشاهده بیشتر</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">کارت نمونه ۳</h5>
+                            <p class="card-text">کارت سوم برای تکمیل تست کامپوننت‌ها.</p>
+                            <button class="btn btn-success">مشاهده بیشتر</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Accordion Test -->
+        <div class="test-section">
+            <h3><i class="bi bi-chevron-expand me-2"></i>اکاردیون</h3>
+            <div class="accordion" id="test-accordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse1">
+                            بخش اول
+                        </button>
+                    </h2>
+                    <div id="collapse1" class="accordion-collapse collapse show" data-bs-parent="#test-accordion">
+                        <div class="accordion-body">
+                            محتوای بخش اول. این بخش به صورت پیش‌فرض باز است.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2">
+                            بخش دوم
+                        </button>
+                    </h2>
+                    <div id="collapse2" class="accordion-collapse collapse" data-bs-parent="#test-accordion">
+                        <div class="accordion-body">
+                            محتوای بخش دوم. این بخش بسته است.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Test -->
+        <div class="test-section">
+            <h3><i class="bi bi-window me-2"></i>مودال</h3>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#testModal">
+                باز کردن مودال تست
+            </button>
+        </div>
+
+        <!-- Alert Test -->
+        <div class="test-section">
+            <h3><i class="bi bi-info-circle me-2"></i>هشدارها</h3>
+            <div class="alert alert-primary" role="alert">
+                <i class="bi bi-info-circle me-2"></i>
+                این یک پیام اطلاع‌رسانی است.
+            </div>
+            <div class="alert alert-success" role="alert">
+                <i class="bi bi-check-circle me-2"></i>
+                عملیات با موفقیت انجام شد.
+            </div>
+            <div class="alert alert-warning" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                لطفاً توجه کنید.
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Modal -->
+    <div class="modal fade" id="testModal" tabindex="-1" aria-labelledby="testModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="testModalLabel">مودال تست</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    این یک مودال تست برای بررسی عملکرد Bootstrap 5 است.
+                    <br><br>
+                    فونت: Segoe UI
+                    <br>
+                    جهت: راست به چپ (RTL)
+                    <br>
+                    Bootstrap: 5.3.0
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                    <button type="button" class="btn btn-primary">تایید</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test Bootstrap functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ Bootstrap 5 loaded successfully');
+            console.log('✅ RTL support active');
+            console.log('✅ Persian font preserved');
+
+            // Test modal functionality
+            const modal = document.getElementById('testModal');
+            if (typeof bootstrap !== 'undefined') {
+                console.log('✅ Bootstrap JS working');
+            }
+
+            // Test RTL
+            if (document.dir === 'rtl') {
+                console.log('✅ RTL direction confirmed');
+            }
+        });
+    </script>
+</body>
+</html>

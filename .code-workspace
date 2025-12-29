@@ -1,0 +1,13 @@
+{
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "terminal.integrated.cwd": "D:/Gpt engeeneir/New folder/backend",
+        "terminal.integrated.shellArgs.windows": [
+            "/K", "D:/Gpt engeeneir/New folder/backend/venv/Scripts/activate.bat"
+        ]
+    }
+}

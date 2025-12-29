@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست سیستم اندازه‌ها</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-ruler"></i> تست سیستم اندازه‌ها</h1>
+        </div>
+        
+        <!-- Tab Navigation -->
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="test-modal">
+                <i class="fas fa-window-maximize"></i>
+                تست Modal
+            </button>
+            <button class="tab-button" data-tab="test-sizes">
+                <i class="fas fa-ruler"></i>
+                تست اندازه‌ها
+            </button>
+        </nav>
+
+        <!-- Tab Content -->
+        <main class="tab-content">
+            <!-- Test Modal Tab -->
+            <div id="test-modal" class="tab-panel active">
+                <div class="panel-header">
+                    <h2>تست Modal انتخاب اندازه</h2>
+                </div>
+                
+                <div class="form-section">
+                    <h3>تست دکمه اندازه‌ها</h3>
+                    <div class="form-group">
+                        <label>اندازه:</label>
+                        <div class="size-input-group">
+                            <input type="text" name="size" placeholder="مثال: M, 48, 52" readonly>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="app.openDimensionsModal(this)">
+                                <i class="fas fa-ruler"></i> تنظیم اندازه‌ها
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>نتیجه:</h3>
+                    <div id="modal-result" style="padding: 15px; background: #f8f9fa; border-radius: 5px; margin-top: 10px;">
+                        <p>برای تست، دکمه "تنظیم اندازه‌ها" را کلیک کنید.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Sizes Tab -->
+            <div id="test-sizes" class="tab-panel">
+                <div class="panel-header">
+                    <h2>تست تب اندازه‌ها</h2>
+                </div>
+                
+                <div class="form-container">
+                    <form id="sizes-form">
+                        <div class="form-section">
+                            <h3>اندازه‌های اصلی لباس</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dress-length">طول لباس (سانتی‌متر):</label>
+                                    <input type="number" id="dress-length" name="dressLength" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="dress-width">عرض لباس (سانتی‌متر):</label>
+                                    <input type="number" id="dress-width" name="dressWidth" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h3>اندازه‌های پندول</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pendulum-length">طول پندول (سانتی‌متر):</label>
+                                    <input type="number" id="pendulum-length" name="pendulumLength" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="pendulum-width">عرض پندول (سانتی‌متر):</label>
+                                    <input type="number" id="pendulum-width" name="pendulumWidth" step="0.1" min="0" placeholder="0.0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h3>اطلاعات اضافی</h3>
+                            <div class="form-group">
+                                <label for="size-name">نام اندازه:</label>
+                                <input type="text" id="size-name" name="sizeName" placeholder="مثال: اندازه استاندارد">
+                            </div>
+                            <div class="form-group">
+                                <label for="size-notes">یادداشت‌ها:</label>
+                                <textarea id="size-notes" name="sizeNotes" rows="3" placeholder="توضیحات اضافی..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="clear-sizes-btn">
+                                <i class="fas fa-eraser"></i> پاک کردن همه
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> ذخیره اندازه
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="saved-sizes-section">
+                    <h3>اندازه‌های ذخیره شده</h3>
+                    <div id="saved-sizes-container" class="sizes-grid">
+                        <!-- Saved sizes will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Dimensions Modal -->
+    <div id="dimensions-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-ruler"></i> انتخاب اندازه</h3>
+                <button class="close-btn" onclick="app.closeDimensionsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="dimensions-form">
+                    <div class="form-section">
+                        <h4>انتخاب اندازه از پیش تعریف شده</h4>
+                        <div class="form-group">
+                            <label for="preset-size">اندازه:</label>
+                            <select id="preset-size" name="presetSize" onchange="app.loadPresetSize(this.value)">
+                                <option value="">انتخاب اندازه...</option>
+                                <!-- Preset sizes will be loaded here -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h4>تنظیم اندازه‌های اصلی</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fabric-length">طول لباس (سانتی‌متر):</label>
+                                <input type="number" id="fabric-length" name="fabricLength" step="0.1" min="0" placeholder="0.0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fabric-width">عرض لباس (سانتی‌متر):</label>
+                                <input type="number" id="fabric-width" name="fabricWidth" step="0.1" min="0" placeholder="0.0" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h4>اطلاعات اضافی</h4>
+                        <div class="form-group">
+                            <label for="fabric-notes">یادداشت‌ها:</label>
+                            <textarea id="fabric-notes" name="fabricNotes" rows="3" placeholder="توضیحات اضافی در مورد این سفارش..."></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="app.closeDimensionsModal()">لغو</button>
+                <button type="button" class="btn btn-outline" onclick="app.openAdvancedSizes()">
+                    <i class="fas fa-cog"></i> اندازه پیشرفته
+                </button>
+                <button type="button" class="btn btn-primary" onclick="app.saveDimensions()">ذخیره اندازه‌ها</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="database.js"></script>
+    <script>
+        // Simple test app class
+        class TestApp {
+            constructor() {
+                this.currentSizeInput = null;
+                this.setupEventListeners();
+                this.init();
+            }
+
+            async init() {
+                try {
+                    await dbManager.init();
+                    await this.loadSavedSizes();
+                    console.log('Test app initialized');
+                } catch (error) {
+                    console.error('Error initializing test app:', error);
+                }
+            }
+
+            setupEventListeners() {
+                // Tab switching
+                document.querySelectorAll('.tab-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const tabName = e.currentTarget.dataset.tab;
+                        this.switchTab(tabName);
+                    });
+                });
+
+                // Dimensions modal close on background click
+                document.getElementById('dimensions-modal').addEventListener('click', (e) => {
+                    if (e.target.id === 'dimensions-modal') {
+                        this.closeDimensionsModal();
+                    }
+                });
+
+                // Sizes form submission
+                document.getElementById('sizes-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleSizeSubmit();
+                });
+
+                // Clear sizes button
+                document.getElementById('clear-sizes-btn').addEventListener('click', () => {
+                    this.clearSizesForm();
+                });
+            }
+
+            switchTab(tabName) {
+                // Remove active class from all tabs and panels
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+                
+                // Add active class to selected tab and panel
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+            }
+
+            openDimensionsModal(button) {
+                const modal = document.getElementById('dimensions-modal');
+                const sizeInput = button.closest('.form-group').querySelector('input[name="size"]');
+                
+                this.currentSizeInput = sizeInput;
+                document.getElementById('dimensions-form').reset();
+                modal.classList.add('show');
+                document.getElementById('fabric-length').focus();
+            }
+
+            closeDimensionsModal() {
+                const modal = document.getElementById('dimensions-modal');
+                modal.classList.remove('show');
+                this.currentSizeInput = null;
+            }
+
+            saveDimensions() {
+                const form = document.getElementById('dimensions-form');
+                const formData = new FormData(form);
+                
+                const dimensions = {
+                    length: parseFloat(formData.get('fabricLength')) || 0,
+                    width: parseFloat(formData.get('fabricWidth')) || 0,
+                    notes: formData.get('fabricNotes') || ''
+                };
+                
+                if (dimensions.length <= 0 || dimensions.width <= 0) {
+                    alert('لطفاً مقادیر صحیح برای طول و عرض وارد کنید');
+                    return;
+                }
+                
+                if (this.currentSizeInput) {
+                    const sizeText = `${dimensions.length} × ${dimensions.width} سانتی‌متر`;
+                    this.currentSizeInput.value = sizeText;
+                    this.currentSizeInput.dataset.dimensions = JSON.stringify(dimensions);
+                }
+                
+                // Update result display
+                const resultDiv = document.getElementById('modal-result');
+                resultDiv.innerHTML = `
+                    <h4>اندازه‌های ثبت شده:</h4>
+                    <p><strong>طول:</strong> ${dimensions.length} سانتی‌متر</p>
+                    <p><strong>عرض:</strong> ${dimensions.width} سانتی‌متر</p>
+                    <p><strong>یادداشت‌ها:</strong> ${dimensions.notes || 'بدون یادداشت'}</p>
+                    <p><strong>متن نمایشی:</strong> ${this.currentSizeInput.value}</p>
+                `;
+                
+                this.closeDimensionsModal();
+                alert('اندازه‌ها با موفقیت ذخیره شدند');
+            }
+
+            openAdvancedSizes() {
+                this.closeDimensionsModal();
+                this.switchTab('test-sizes');
+                alert('به تب اندازه‌ها منتقل شدید');
+            }
+
+            loadPresetSize(sizeId) {
+                if (!sizeId) return;
+                
+                dbManager.getSize(sizeId).then(size => {
+                    if (size) {
+                        document.getElementById('fabric-length').value = size.dressLength || '';
+                        document.getElementById('fabric-width').value = size.dressWidth || '';
+                        document.getElementById('fabric-notes').value = size.notes || '';
+                    }
+                }).catch(error => {
+                    console.error('Error loading preset size:', error);
+                });
+            }
+
+            async handleSizeSubmit() {
+                const form = document.getElementById('sizes-form');
+                const formData = new FormData(form);
+                
+                const sizeData = {
+                    name: formData.get('sizeName') || 'اندازه بدون نام',
+                    dressLength: parseFloat(formData.get('dressLength')) || 0,
+                    dressWidth: parseFloat(formData.get('dressWidth')) || 0,
+                    pendulumLength: parseFloat(formData.get('pendulumLength')) || 0,
+                    pendulumWidth: parseFloat(formData.get('pendulumWidth')) || 0,
+                    notes: formData.get('sizeNotes') || '',
+                    createdAt: new Date().toISOString()
+                };
+                
+                try {
+                    const sizeId = await dbManager.saveSize(sizeData);
+                    alert('اندازه با موفقیت ذخیره شد');
+                    this.clearSizesForm();
+                    this.loadSavedSizes();
+                } catch (error) {
+                    console.error('Error saving size:', error);
+                    alert('خطا در ذخیره اندازه');
+                }
+            }
+
+            clearSizesForm() {
+                document.getElementById('sizes-form').reset();
+            }
+
+            async loadSavedSizes() {
+                try {
+                    const sizes = await dbManager.getAllSizes();
+                    this.renderSavedSizes(sizes);
+                    this.updatePresetSizesSelect(sizes);
+                } catch (error) {
+                    console.error('Error loading saved sizes:', error);
+                }
+            }
+
+            renderSavedSizes(sizes) {
+                const container = document.getElementById('saved-sizes-container');
+                
+                if (sizes.length === 0) {
+                    container.innerHTML = '';
+                    return;
+                }
+                
+                container.innerHTML = sizes.map(size => `
+                    <div class="size-card" data-size-id="${size.id}">
+                        <div class="size-card-header">
+                            <h4 class="size-card-title">${size.name}</h4>
+                            <div class="size-card-actions">
+                                <button class="btn btn-sm btn-outline" onclick="app.editSize('${size.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="app.deleteSize('${size.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="size-card-content">
+                            <div class="size-card-item">
+                                <span class="label">طول لباس:</span>
+                                <span class="value">${size.dressLength} سانتی‌متر</span>
+                            </div>
+                            <div class="size-card-item">
+                                <span class="label">عرض لباس:</span>
+                                <span class="value">${size.dressWidth} سانتی‌متر</span>
+                            </div>
+                            <div class="size-card-item">
+                                <span class="label">طول پندول:</span>
+                                <span class="value">${size.pendulumLength} سانتی‌متر</span>
+                            </div>
+                            <div class="size-card-item">
+                                <span class="label">عرض پندول:</span>
+                                <span class="value">${size.pendulumWidth} سانتی‌متر</span>
+                            </div>
+                        </div>
+                        ${size.notes ? `<div class="size-card-notes">${size.notes}</div>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            updatePresetSizesSelect(sizes) {
+                const select = document.getElementById('preset-size');
+                const currentValue = select.value;
+                
+                select.innerHTML = '<option value="">انتخاب اندازه...</option>' +
+                    sizes.map(size => `<option value="${size.id}">${size.name}</option>`).join('');
+                
+                if (currentValue && sizes.find(s => s.id === currentValue)) {
+                    select.value = currentValue;
+                }
+            }
+
+            async editSize(sizeId) {
+                try {
+                    const size = await dbManager.getSize(sizeId);
+                    if (size) {
+                        Object.keys(size).forEach(key => {
+                            const input = document.getElementById(key);
+                            if (input) {
+                                input.value = size[key] || '';
+                            }
+                        });
+                        
+                        this.switchTab('test-sizes');
+                        alert('اندازه برای ویرایش بارگذاری شد');
+                    }
+                } catch (error) {
+                    console.error('Error loading size for edit:', error);
+                    alert('خطا در بارگذاری اندازه');
+                }
+            }
+
+            async deleteSize(sizeId) {
+                if (confirm('آیا مطمئن هستید که می‌خواهید این اندازه را حذف کنید؟')) {
+                    try {
+                        await dbManager.deleteSize(sizeId);
+                        alert('اندازه با موفقیت حذف شد');
+                        this.loadSavedSizes();
+                    } catch (error) {
+                        console.error('Error deleting size:', error);
+                        alert('خطا در حذف اندازه');
+                    }
+                }
+            }
+        }
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.app = new TestApp();
+        });
+    </script>
+</body>
+</html>
